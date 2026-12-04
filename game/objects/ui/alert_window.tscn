@@ -3,26 +3,31 @@
 [ext_resource type="Script" uid="uid://bolagcgxsfe6o" path="res://game/objects/ui/Alert_Window.gd" id="1_b2piy"]
 [ext_resource type="Texture2D" uid="uid://j0r80jw04sck" path="res://assets/images/ui/noti_check.png" id="2_a4jql"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dcus6"]
+bg_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.4117647, 0.4117647, 0.4117647, 1)
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jy5ly"]
 bg_color = Color(0.306923, 0.306923, 0.306923, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iuocy"]
 
-[node name="Window" type="ColorRect" unique_id=47710309]
+[node name="Window" type="Panel" unique_id=985537882]
 process_mode = 3
 offset_right = 350.0
 offset_bottom = 100.0
-color = Color(0.1728327, 0.17283267, 0.17283267, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_dcus6")
 script = ExtResource("1_b2piy")
-
-[node name="Outline" type="ColorRect" parent="." unique_id=2066331718]
-show_behind_parent = true
-layout_mode = 0
-offset_left = -5.0
-offset_top = -5.0
-offset_right = 355.0
-offset_bottom = 105.0
-color = Color(0.4117647, 0.4117647, 0.4117647, 1)
 
 [node name="Icon" type="Sprite2D" parent="." unique_id=1366307142]
 position = Vector2(47, 47)

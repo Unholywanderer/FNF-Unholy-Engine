@@ -114,7 +114,7 @@ class ScoreNum extends AnimatedSprite2D:
 		sprite_frames = load('res://assets/images/results_screen/score-digital-numbers.res')
 		centered = false
 		position = pos
-		Game.scene.add_child(shuffle_timer)
+		Game.add(shuffle_timer)
 		play('DISABLED')
 
 	func shuffle_tween_finish() -> void:

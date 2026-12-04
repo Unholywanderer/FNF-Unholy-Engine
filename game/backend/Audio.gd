@@ -1,7 +1,8 @@
 extends Node2D
 # for menus n shit i guess
 
-var _player := AudioStreamPlayer.new()
+signal on_loop
+var _player:AudioStreamPlayer = AudioStreamPlayer.new()
 
 ## Scenes to not auto start music on. only called on [code]_ready()
 const EXCLUDE:PackedStringArray = ['title_scene', 'play_scene', 'charting_scene']
@@ -18,22 +19,23 @@ var volume:float = 1.0:
 		volume = vol
 		_player.volume_db = linear_to_db(volume)
 
-## Sync the Conductor's time to the current music track's time
+## Sync the [Conductor]'s time to the current track's time.
+## Will automactically reset the beats once the song loops or ends.
 var sync_conductor:bool = false
-## If true, music will loop when it finishes
+## If true, music will loop when it finishes.
 var loop_music:bool = true
-## Current music file being played
+## Current music file being played.
 var music:String = "" #"freakyMenu"
 
-## Length of currect music track
+## Length of the currect music track.
 var track_length:float = 0.0:
 	get: return _player.stream.get_length()
 
-## Called a single time, once the music is finished playing. Gets reset afterwards.
+## Called once the music is finished playing, then resets afterwards.
 ## Use this instead of [code]_player.finished.connect()[/code]
-var on_finish:Callable = func(): pass
+var on_finish:Callable
 
-## Array of currently playing sounds
+## Array of the currently playing sounds.
 var sound_list:Array[AudioStreamPlayer] = []
 
 func _ready() -> void:
@@ -48,7 +50,7 @@ func _process(_delta) -> void:
 		pos = _player.get_playback_position() * 1000.0
 		if sync_conductor: Conductor.song_pos = pos
 
-## Set the current music track without actually playing it
+## Set the current music track without actually playing it.
 func set_music(new_music:String, vol:float = 1, looped:bool = true) -> void:
 	var path:String = 'assets/music/'+ new_music +'.ogg'
 	if !ResourceLoader.exists('res://'+ path):
@@ -59,7 +61,7 @@ func set_music(new_music:String, vol:float = 1, looped:bool = true) -> void:
 	volume = vol
 	loop_music = looped
 
-## Play the stated music. If called empty, will replay current track, if one exists
+## Play the stated music. If called empty, will replay current track, if one exists.
 func play_music(to_play:String = '', looped:bool = true, vol:float = 1.0) -> void:
 	if to_play.is_empty() and _player.stream == null: # why not, fuck errors
 		return printerr('MUSIC PLAYER | PLAY_MUSIC: NO MUSIC TO PLAY')
@@ -71,9 +73,8 @@ func play_music(to_play:String = '', looped:bool = true, vol:float = 1.0) -> voi
 		pos = 0
 		_player.seek(0)
 		_player.play()
-	#_player.stream.volume_db = linear_to_db(vol)
 
-## Stop and clear the stream if needed
+## Stop the music. And optionally clear the stream if needed.
 func stop_music(clear:bool = true) -> void:
 	_player.stop()
 	if clear:
@@ -87,40 +88,46 @@ func seek(to:float) -> void:
 func finished() -> void:
 	print('Music Finished')
 	if sync_conductor: Conductor.reset_beats()
-	if loop_music: play_music()
 	Game.call_func('on_music_finish')
-	on_finish.call()
-	on_finish = func(): pass # then clear it
+	if on_finish.is_valid():
+		on_finish.call()
+		on_finish = Callable() # clear it after
 
-## Get a sound from the sound folder, without actually playing it
-func return_sound(sound:String, use_skin:bool = false) -> AutoSound:
+	if loop_music:
+		on_loop.emit()
+		play_music()
+
+## Returns a sound from the sound folder without actually playing it.
+func return_sound(sound:String, use_skin:bool = false) -> QuickSound:
 	if use_skin and !sound.begins_with('skins/'):
 		sound = 'skins/'+ Game.scene.cur_skin +'/'+ sound
-	var to_return = AutoSound.new('res://assets/sounds/%s.ogg' % sound)
+	var to_return:QuickSound = QuickSound.new('res://assets/sounds/%s.ogg' % sound)
 	add_child(to_return)
 	return to_return
 
-## Play a specified sound in the sound folder
+## Play a specified sound in the sound folder.
 func play_sound(sound:String, vol:float = 1.0, use_skin:bool = false, ext:String = 'ogg') -> void:
 	if use_skin and !sound.begins_with('skins/'):
 		sound = 'skins/'+ Game.scene.cur_skin +'/'+ sound
 
 	var path = 'res://assets/sounds/%s.%s' % [sound, ext]
-	var new_sound := AutoSound.new(path, vol)
+	var new_sound := QuickSound.new(path, vol)
 	add_child(new_sound)
 	new_sound.play()
 
-## Stop and kill all currently playing sounds
+## Stop and finish all currently playing sounds.
 func stop_all_sounds() -> void:
 	while sound_list.size() != 0:
 		sound_list[0].finish()
 
-func toggle_all_sounds() -> void:
+func toggle_all_sounds(pause:bool = true) -> void:
 	for sound in sound_list:
-		if sound == null: continue
-		sound.stream_paused = !sound.stream_paused
+		if !is_instance_valid(sound): continue
+		sound.stream_paused = !pause
 
-class AutoSound extends AudioStreamPlayer:
+class QuickSound extends AudioStreamPlayer:
+	## Automatically delete this sound when it is finished playing
+	var auto_delete:bool = true
 	func _init(sound_path:String = '', vol:float = 1) -> void:
 		Audio.sound_list.append(self)
 		stream = load(sound_path)
@@ -128,6 +135,7 @@ class AutoSound extends AudioStreamPlayer:
 		finished.connect(finish)
 
 	func finish() -> void:
+		if !auto_delete: return
 		Audio.sound_list.remove_at(Audio.sound_list.find(self))
 		Audio.remove_child(self)
 		queue_free()

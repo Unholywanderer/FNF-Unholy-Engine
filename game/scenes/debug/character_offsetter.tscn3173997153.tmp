@@ -1,0 +1,620 @@
+[gd_scene format=3 uid="uid://dom5tyfk1in3q"]
+
+[ext_resource type="Script" uid="uid://c7lvju4x5a3pa" path="res://game/scenes/debug/CharacterOffsetter.gd" id="1_q8ujq"]
+[ext_resource type="Texture2D" uid="uid://dave1imbc216x" path="res://assets/images/leGrid.png" id="3_0k3qt"]
+[ext_resource type="Texture2D" uid="uid://daba84ejgj2x1" path="res://assets/images/ui/cross.png" id="4_7buq4"]
+[ext_resource type="FontFile" uid="uid://dnssbi7hjccim" path="res://assets/fonts/vcr.ttf" id="4_e8b0o"]
+[ext_resource type="Script" uid="uid://ba5ivc6samb40" path="res://game/objects/ui/Icon.gd" id="5_36ais"]
+[ext_resource type="Theme" uid="uid://bbjl6c1muuuvf" path="res://assets/data/skins/MinimalUI.tres" id="5_wi0ih"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wl7p7"]
+bg_color = Color(0.103743516, 0.103743546, 0.10374347, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wi0ih"]
+bg_color = Color(0.103743516, 0.103743546, 0.10374347, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_bottom = 5
+border_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yjm3w"]
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+
+[node name="CharacterOffsetting" type="Node2D" unique_id=72505156]
+script = ExtResource("1_q8ujq")
+
+[node name="Backdrop" type="Sprite2D" parent="." unique_id=1123602008]
+modulate = Color(0.24115604, 0.24115604, 0.24115604, 1)
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(634, 364)
+texture = ExtResource("3_0k3qt")
+region_enabled = true
+region_rect = Rect2(0, 0, 1300, 800)
+metadata/_edit_lock_ = true
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=847580049]
+
+[node name="Icon" type="Sprite2D" parent="UILayer" unique_id=1004502312]
+unique_name_in_owner = true
+position = Vector2(24, 572)
+script = ExtResource("5_36ais")
+
+[node name="Highlight" type="ColorRect" parent="UILayer/Icon" unique_id=1770083889]
+show_behind_parent = true
+custom_minimum_size = Vector2(105, 105)
+offset_left = -17.0
+offset_top = 32.0
+offset_right = 88.0
+offset_bottom = 137.0
+color = Color(0, 1, 0, 0.392157)
+
+[node name="Lowlight" type="ColorRect" parent="UILayer/Icon" unique_id=1376328773]
+show_behind_parent = true
+custom_minimum_size = Vector2(105, 105)
+offset_left = 88.0
+offset_top = 32.0
+offset_right = 193.0
+offset_bottom = 137.0
+color = Color(1, 1, 0, 0.392157)
+
+[node name="Reset" type="Button" parent="UILayer" unique_id=1373067906]
+modulate = Color(1, 0, 0, 1)
+offset_left = 1138.0
+offset_top = 386.0
+offset_right = 1255.0
+offset_bottom = 417.0
+focus_mode = 0
+theme = ExtResource("5_wi0ih")
+text = "RESET"
+
+[node name="Save" type="Button" parent="UILayer" unique_id=503900441]
+modulate = Color(0, 1, 1, 1)
+offset_left = 955.0
+offset_top = 387.0
+offset_right = 1072.0
+offset_bottom = 418.0
+focus_mode = 0
+theme = ExtResource("5_wi0ih")
+text = "SAVE Json"
+
+[node name="ResPath" type="TextEdit" parent="UILayer" unique_id=1857703139]
+offset_left = 721.0
+offset_top = 673.0
+offset_right = 950.0
+offset_bottom = 705.0
+focus_mode = 1
+theme = ExtResource("5_wi0ih")
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 15
+placeholder_text = "characters/..."
+context_menu_enabled = false
+emoji_menu_enabled = false
+scroll_fit_content_height = true
+
+[node name="Warn" type="Label" parent="UILayer/ResPath" unique_id=1485352944]
+visible = false
+modulate = Color(1, 0, 0, 1)
+layout_mode = 0
+offset_left = -380.0
+offset_top = 6.0
+offset_right = -5.0
+offset_bottom = 24.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 20
+text = "No .res file/atlas folder found!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="UILayer/ResPath" unique_id=133737630]
+layout_mode = 0
+offset_left = 3.0
+offset_top = -33.0
+offset_right = 225.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 13
+text = ".res File / Atlas Folder
+(starts in images/)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Main" type="Panel" parent="UILayer" unique_id=1226617448]
+custom_minimum_size = Vector2(300, 300)
+offset_left = 955.0
+offset_top = 15.0
+offset_right = 1255.0
+offset_bottom = 375.0
+theme = ExtResource("5_wi0ih")
+theme_override_styles/panel = SubResource("StyleBoxFlat_wl7p7")
+
+[node name="Shadow" type="Panel" parent="UILayer/Main" unique_id=1523125996]
+show_behind_parent = true
+layout_mode = 0
+offset_left = -236.0
+offset_bottom = 134.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_wi0ih")
+
+[node name="Frame" type="HSlider" parent="UILayer/Main/Shadow" unique_id=1324631703]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 95.0
+offset_right = 229.0
+offset_bottom = 123.0
+focus_mode = 0
+max_value = 10.0
+
+[node name="Txt" type="Label" parent="UILayer/Main/Shadow/Frame" unique_id=1919785542]
+layout_mode = 0
+offset_left = -7.0
+offset_top = -30.0
+offset_right = 229.0
+offset_bottom = -7.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 20
+text = "Frame: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimSelect" type="MenuButton" parent="UILayer/Main/Shadow" unique_id=2133116102]
+layout_mode = 0
+offset_left = 41.0
+offset_top = 10.0
+offset_right = 199.0
+offset_bottom = 41.0
+theme_override_fonts/font = ExtResource("4_e8b0o")
+action_mode = 1
+text = "Change Animation"
+flat = false
+
+[node name="Anim" type="Label" parent="UILayer/Main/Shadow" unique_id=1450456045]
+layout_mode = 0
+offset_top = 45.0
+offset_right = 236.0
+offset_bottom = 68.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 20
+text = "none"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Color" type="ColorPickerButton" parent="UILayer/Main/Shadow" unique_id=1087387077]
+layout_mode = 0
+offset_top = 135.0
+offset_right = 236.0
+offset_bottom = 167.0
+focus_mode = 1
+mouse_default_cursor_shape = 2
+text = "Shadow Color"
+color = Color(0.3, 0.3, 0.3, 0.6)
+
+[node name="Center" type="CheckBox" parent="UILayer/Main" unique_id=1625112800]
+visible = false
+layout_mode = 0
+offset_left = -224.0
+offset_top = 131.0
+offset_right = -17.0
+offset_bottom = 162.0
+focus_mode = 0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+text = "Centered Offsetting"
+
+[node name="CharName" type="TextEdit" parent="UILayer/Main" unique_id=272801664]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 289.0
+offset_bottom = 38.0
+focus_mode = 1
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 15
+placeholder_text = "Character Name"
+context_menu_enabled = false
+emoji_menu_enabled = false
+scroll_fit_content_height = true
+
+[node name="New" type="Button" parent="UILayer/Main" unique_id=1036401820]
+modulate = Color(0.176471, 1, 0.0784314, 1)
+layout_mode = 0
+offset_left = 171.0
+offset_top = 41.0
+offset_right = 289.0
+offset_bottom = 72.0
+focus_mode = 0
+text = "NEW Json"
+
+[node name="Anti" type="CheckBox" parent="UILayer/Main" unique_id=1023301982]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 290.0
+offset_right = 291.0
+offset_bottom = 321.0
+focus_mode = 0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+text = "Antialiasing"
+
+[node name="FacesLeft" type="CheckBox" parent="UILayer/Main" unique_id=2000890021]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 315.0
+offset_right = 282.0
+offset_bottom = 346.0
+focus_mode = 0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+text = "Facing Left"
+
+[node name="ScaleBox" type="SpinBox" parent="UILayer/Main" unique_id=336233170]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 305.0
+offset_right = 138.0
+offset_bottom = 336.0
+min_value = 0.1
+max_value = 10.0
+step = 0.01
+value = 1.0
+prefix = "Scale:"
+
+[node name="IconSelect" type="MenuButton" parent="UILayer/Main" unique_id=1694644389]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 95.0
+offset_right = 122.0
+offset_bottom = 126.0
+theme_override_fonts/font = ExtResource("4_e8b0o")
+action_mode = 1
+text = "Change Icon"
+flat = false
+
+[node name="CurIconLabel" type="Label" parent="UILayer/Main/IconSelect" unique_id=905782132]
+layout_mode = 0
+offset_top = -18.0
+offset_right = 111.0
+offset_bottom = -3.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+text = "icon-bf"
+vertical_alignment = 1
+
+[node name="CharacterSelect" type="MenuButton" parent="UILayer/Main" unique_id=1512816099]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 41.0
+offset_right = 168.0
+offset_bottom = 72.0
+theme_override_fonts/font = ExtResource("4_e8b0o")
+action_mode = 1
+text = "Change Character"
+flat = false
+
+[node name="Pos" type="Label" parent="UILayer/Main" unique_id=1811140671]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 210.0
+offset_right = 151.0
+offset_bottom = 233.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 16
+text = "Position Offset"
+
+[node name="X" type="SpinBox" parent="UILayer/Main/Pos" unique_id=835286921]
+layout_mode = 0
+offset_top = 20.0
+offset_right = 83.0625
+offset_bottom = 51.0
+min_value = -9999.0
+max_value = 9999.0
+update_on_text_changed = true
+
+[node name="Y" type="SpinBox" parent="UILayer/Main/Pos" unique_id=594545752]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 20.0
+offset_right = 177.0
+offset_bottom = 51.0
+min_value = -9999.0
+max_value = 9999.0
+update_on_text_changed = true
+
+[node name="Cam" type="Label" parent="UILayer/Main" unique_id=269729546]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 140.0
+offset_right = 151.0
+offset_bottom = 163.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 16
+text = "Camera Offset"
+
+[node name="X" type="SpinBox" parent="UILayer/Main/Cam" unique_id=966595801]
+layout_mode = 0
+offset_top = 20.0
+offset_right = 83.0625
+offset_bottom = 51.0
+min_value = -9999.0
+max_value = 9999.0
+update_on_text_changed = true
+
+[node name="Y" type="SpinBox" parent="UILayer/Main/Cam" unique_id=1000684645]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 20.0
+offset_right = 173.063
+offset_bottom = 51.0
+min_value = -9999.0
+max_value = 9999.0
+update_on_text_changed = true
+
+[node name="Lock" type="CheckBox" parent="UILayer/Main/Cam" unique_id=1639940287]
+layout_mode = 0
+offset_left = 179.0
+offset_top = 20.0
+offset_right = 282.0
+offset_bottom = 51.0
+tooltip_text = "Lock Camera's position to the cross"
+focus_mode = 0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+text = "Lock Cam"
+
+[node name="FileDialog" type="FileDialog" parent="UILayer/Main" unique_id=1904376013]
+title = "Open a File"
+ok_button_text = "Open"
+file_mode = 0
+filters = PackedStringArray("*.res")
+
+[node name="Animations" type="Node2D" parent="UILayer" unique_id=1113521523]
+
+[node name="CurData" type="Control" parent="UILayer" unique_id=1503193302]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = 432.0
+offset_top = 15.0
+offset_right = 681.0
+offset_bottom = 182.0
+theme = ExtResource("5_wi0ih")
+
+[node name="Anim" type="Label" parent="UILayer/CurData" unique_id=1571139647]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.648
+anchor_bottom = 0.14
+offset_left = 1.0
+offset_right = 87.648
+offset_bottom = 2.62
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 25
+text = "No Anim Playing"
+horizontal_alignment = 1
+
+[node name="Frame" type="Label" parent="UILayer/CurData" unique_id=1760077043]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 39.0
+offset_right = 249.0
+offset_bottom = 88.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 25
+text = "Frame
+? / ?"
+horizontal_alignment = 1
+
+[node name="Offset" type="Label" parent="UILayer/CurData" unique_id=1131445978]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 106.0
+offset_right = 249.0
+offset_bottom = 129.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 25
+text = "[0 | 0]"
+horizontal_alignment = 1
+
+[node name="Anim" type="ColorRect" parent="UILayer" unique_id=217095955]
+custom_minimum_size = Vector2(300, 280)
+offset_left = 955.0
+offset_top = 425.0
+offset_right = 1255.0
+offset_bottom = 705.0
+theme = ExtResource("5_wi0ih")
+color = Color(0.196078, 0.196078, 0.196078, 1)
+
+[node name="AllAnims" type="OptionButton" parent="UILayer/Anim" unique_id=2119205366]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 177.0
+offset_bottom = 41.0
+focus_mode = 1
+clip_text = true
+
+[node name="Name" type="TextEdit" parent="UILayer/Anim" unique_id=336732676]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 50.0
+offset_right = 289.0
+offset_bottom = 78.0
+focus_mode = 1
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 15
+placeholder_text = "Animation Name"
+context_menu_enabled = false
+emoji_menu_enabled = false
+scroll_fit_content_height = true
+
+[node name="Symbol" type="OptionButton" parent="UILayer/Anim" unique_id=844868804]
+visible = false
+layout_mode = 0
+offset_left = 10.0
+offset_top = 89.0
+offset_right = 289.0
+offset_bottom = 120.0
+focus_mode = 1
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="Prefix" type="TextEdit" parent="UILayer/Anim" unique_id=1796130590]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 90.0
+offset_right = 289.0
+offset_bottom = 118.0
+focus_mode = 1
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 15
+placeholder_text = "XML/.res Animation Prefix"
+context_menu_enabled = false
+emoji_menu_enabled = false
+scroll_fit_content_height = true
+
+[node name="Frames" type="TextEdit" parent="UILayer/Anim" unique_id=1406187275]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 130.0
+offset_right = 289.0
+offset_bottom = 162.0
+focus_mode = 1
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 15
+placeholder_text = "Animation Frames (OPTIONAL)"
+context_menu_enabled = false
+emoji_menu_enabled = false
+scroll_fit_content_height = true
+
+[node name="Framerate" type="SpinBox" parent="UILayer/Anim" unique_id=1090550300]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 180.0
+offset_right = 97.0
+offset_bottom = 211.0
+max_value = 48.0
+value = 24.0
+update_on_text_changed = true
+prefix = "FPS:"
+
+[node name="Flip" type="Label" parent="UILayer/Anim" unique_id=1073135682]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 165.0
+offset_right = 208.0
+offset_bottom = 188.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 16
+text = "Flip"
+vertical_alignment = 1
+
+[node name="X" type="CheckBox" parent="UILayer/Anim/Flip" unique_id=1553151162]
+layout_mode = 0
+offset_left = 45.0
+offset_top = -3.0
+offset_right = 83.0
+offset_bottom = 28.0
+focus_mode = 0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+text = "X"
+
+[node name="Y" type="CheckBox" parent="UILayer/Anim/Flip" unique_id=2029672407]
+layout_mode = 0
+offset_left = 85.0
+offset_top = -3.0
+offset_right = 123.0
+offset_bottom = 28.0
+focus_mode = 0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+text = "Y"
+
+[node name="Loop" type="CheckBox" parent="UILayer/Anim" unique_id=161336686]
+layout_mode = 0
+offset_left = 215.0
+offset_top = 190.0
+offset_right = 281.0
+offset_bottom = 221.0
+focus_mode = 0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+text = "Loop"
+
+[node name="AddAnim" type="Button" parent="UILayer/Anim" unique_id=561645832]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 240.0
+offset_right = 209.0
+offset_bottom = 271.0
+focus_mode = 0
+text = "Add/Update"
+
+[node name="RemoveAnim" type="Button" parent="UILayer/Anim" unique_id=2124471086]
+layout_mode = 0
+offset_left = 206.0
+offset_top = 10.0
+offset_right = 288.0
+offset_bottom = 41.0
+focus_mode = 0
+text = "Remove"
+
+[node name="Notice" type="Label" parent="UILayer" unique_id=730708617]
+modulate = Color(0, 1, 0.4117647, 0)
+offset_left = 10.0
+offset_top = 680.0
+offset_right = 561.0
+offset_bottom = 703.0
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_e8b0o")
+theme_override_font_sizes/font_size = 20
+text = "Successfully SAVED json at '../bleh/blah/bloo'"
+
+[node name="Button" type="Button" parent="UILayer" unique_id=138197240]
+offset_left = 688.0
+offset_top = 125.0
+offset_right = 758.0
+offset_bottom = 156.0
+rotation = 4.712389
+theme = ExtResource("5_wi0ih")
+theme_override_styles/normal = SubResource("StyleBoxFlat_yjm3w")
+text = "Shadow"
+
+[node name="Cam" type="Camera2D" parent="." unique_id=1010885855]
+position = Vector2(624, 360)
+
+[node name="Point" type="Sprite2D" parent="." unique_id=1491956713]
+z_index = 50
+texture_filter = 1
+position = Vector2(568, 368)
+scale = Vector2(5, 5)
+texture = ExtResource("4_7buq4")
+
+[connection signal="pressed" from="UILayer/Save" to="." method="save_pressed"]
+[connection signal="text_changed" from="UILayer/ResPath" to="." method="_res_path_updated"]
+[connection signal="value_changed" from="UILayer/Main/Shadow/Frame" to="." method="shadow_frame_change"]
+[connection signal="color_changed" from="UILayer/Main/Shadow/Color" to="." method="shadow_color_changed"]
+[connection signal="pressed" from="UILayer/Main/New" to="." method="new_pressed"]
+[connection signal="item_selected" from="UILayer/Anim/AllAnims" to="." method="_anim_chosen"]
+[connection signal="pressed" from="UILayer/Anim/AddAnim" to="." method="add_anim"]
+[connection signal="pressed" from="UILayer/Anim/RemoveAnim" to="." method="remove_anim"]

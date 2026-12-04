@@ -26,13 +26,15 @@ func add_timed_event(time:float, event:Callable) -> void:
 @warning_ignore("unused_parameter")
 static func start_dialogue(file:String = 'dialogue', on_finish:Callable = func(): pass, delay:float = 0) -> void:
 	var dia = load("res://game/objects/ui/dialogue_box.tscn").instantiate()
-	dia.load_legacy(file)
+	#dia.load_legacy(file)
+	dia.load_dialogue(file)
 	dia.dialogue_finished.connect(on_finish)
 	Game.scene.ui.add_behind(dia)
 	dia.play_dialogue()
 
 var video:VideoStreamPlayer
 @warning_ignore("unused_parameter")
+## Make and play a video (.mp4) file. [param auto_play] only works
 func play_video(vid_name:String, auto_play:bool = true, loop:bool = false, add_to = null) -> void:
 	if video: video.queue_free()
 	var new_video:VideoStreamPlayer = VideoStreamPlayer.new()

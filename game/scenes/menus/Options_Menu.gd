@@ -11,7 +11,7 @@ var gameplay = [
 	['legacy_score',     'bool'],
 	['ghost_tapping',    'array', ['on', 'off', 'insta-kill']],
 	['scroll_speed',     'float', [0, 10], 0.01],
-	['scroll_type',      'array', ['up', 'down', 'left', 'right', 'middle', 'split']],
+	['scroll_type',      'array', ['up', 'down', 'left', 'right', 'middle', 'split', 'one_line']],
 	['center_strums',    'bool'],
 	['hitsound',        'array', []],
 	['hitsound_volume',   'int', [0, 200], 5],
@@ -48,7 +48,7 @@ var cur_shit:AudioStreamPlayer
 var main_text:Array[Alphabet]
 var pref_list:Array[Alphabet]
 func _ready():
-	Discord.change_presence('Maining some Menus', 'Checkin some options')
+	DiscordRPC.change_presence('In the Menus', 'Checking Options')
 
 	var idx:int = gameplay.find(['hitsound', 'array', []])
 	if idx > -1:

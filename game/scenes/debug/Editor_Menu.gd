@@ -5,7 +5,7 @@ const EDITORS = [ # thing name, path to scene
 	['Character Offsetter', 'debug/character_offsetter'],
 	['XML Converter', 'tools/Sparrow Converter'],
 	['Week Maker', ''],
-	['Note Skin Editor', ''],
+	['Note Skin Editor', 'debug/note_skin_editor'],
 	#['TXT Converter', 'tools/TXT Converter'], # actually i dont know if this is useful currently
 ]
 

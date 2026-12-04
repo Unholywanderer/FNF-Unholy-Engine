@@ -1,6 +1,9 @@
 @tool
 class_name Atlas extends AnimateSymbol2D
 
+#TODO make loop_frame work again
+#TODO fix setting frame_index manually (setting it doesnt update frame, so its kinda useless)
+
 ## Emitted whenever the [code]cur_anim[/code] is changed, be it from the [code]play_anim[/code] function
 ## or by setting it manually.
 signal anim_changed(new_anim:String)
@@ -8,11 +11,24 @@ signal finished
 var _added_anims:Dictionary[String, AnimData] = {}
 var cur_data:AnimData = AnimData.new()
 
+var width:float:
+	get:
+		var le_funny:float = 0.0
+		if is_instance_valid(_current_library) and _current_library.has_symbol(cur_data.anim):
+			le_funny = _current_library.get_symbol_rect(cur_anim).size.x
+		return le_funny
+
+var height:float:
+	get:
+		var le_funny:float = 0.0
+		if is_instance_valid(_current_library) and _current_library.has_symbol(cur_data.anim):
+			le_funny = _current_library.get_symbol_rect(cur_anim).size.y
+		return le_funny
 ## If the current animation is empty and there are no other animations playing.
 ## Once the animation is complete, it automatically returns to this frame to loop.
 var loop_frame:int = -1
 
-## The index of an animation's frame array. Use only if an animation has a custom frame array, otherwise
+## The index of an animation's frame array. Use if an animation has a custom frame array, otherwise
 ## just use [code]frame[/code].
 var frame_index:int = -1
 
@@ -23,19 +39,21 @@ var cur_anim:StringName = '':
 			cur_anim = an
 			anim_changed.emit(an)
 
-## Load an atlas. [code]atlas_path[/code] will start in 'res://assets/' if not specified.
-## Set [code]clear_prev[/code] to true to automatically remove previously added atlases if needed.
-func add_atlas(atlas_path:String = '', clear_prev:bool = false) -> void:
-	var new_dobe := TextureAtlas.new()
-	if !atlas_path.begins_with('res://assets/'): atlas_path = 'res://assets/'+ atlas_path
+## Load an atlas. [param atlas_path] will start in [code]"res://assets/"[/code] if not specified.
+## Set [param clear_prev] to true to automatically remove previously added atlases if needed.
+func add_atlas(atlas_path:String = '', clear_prev:bool = false, update_index:bool = true) -> void:
+	if !atlas_path.begins_with('res://'): atlas_path = 'res://assets/'+ atlas_path
 	if !FileAccess.file_exists(atlas_path +'/Animation.json'):
 		return printerr('ATLAS: "%s" is not a valid atlas!' % atlas_path)
-	new_dobe.folder = atlas_path
-	if clear_prev: symbol_libraries.clear()
-	symbol_libraries.append(new_dobe)
-	symbol_library_index = symbol_libraries.size() - 1
-	_process_animation(0.0)# = symbol_libraries[symbol_library_index]
 
+	var new_atlas := TextureAtlas.new()
+	new_atlas.folder = atlas_path
+	if clear_prev: symbol_libraries.clear()
+	symbol_libraries.append(new_atlas)
+
+	if update_index:
+		symbol_library_index = symbol_libraries.size() - 1
+		_process_animation(0.0)# = symbol_libraries[symbol_library_index]
 
 ## Add an animation with frames. Useful for if you are using the entire animation timeline.
 func add_anim_by_frames(alias:String, frames:Array = [], fps:float = 24.0, looped:bool = false) -> void:
@@ -93,18 +111,20 @@ func _process_animation(delta:float) -> void:
 	# no reason to use this custom _process, so just go back to the normal one
 	if cur_anim.is_empty(): return super(delta)
 
-	#if atlases.size() != last_atlases_size:
-	#	last_atlases_size = atlases.size()
-	#	notify_property_list_changed()
+	if symbol_libraries.is_empty():
+		symbol_library_index = 0
+		_current_library = null
+		_frame_progress = 0.0
+		return
 
-	var atlas := symbol_libraries[symbol_library_index]
-	#if atlas.wants_redraw():
-	#	frame = frame
-	#	queue_redraw()
-	#if atlas.wants_reload_list():
-	#	notify_property_list_changed()
+	if symbol_library_index > symbol_libraries.size() - 1:
+		symbol_library_index = symbol_libraries.size() - 1
 
-	if not playing or symbol_libraries.is_empty() or not is_instance_valid(atlas): return
+	_current_library = symbol_libraries[symbol_library_index]
+
+	if (not is_instance_valid(_current_library)) or not playing:
+		_frame_progress = 0.0
+		return
 
 	#var _anim:AnimData = _added_anims[cur_anim]
 	_frame_progress += delta * speed_scale
@@ -143,6 +163,16 @@ func get_symbol_list() -> PackedStringArray:
 	var _symbols:Array = Array(_current_library.get_symbol_list())
 	_symbols.sort_custom(func(a, b): return a.left(1) < b.left(1)) # make it alphabetical before returning
 	return PackedStringArray(_symbols)
+
+func get_dimension(le_symbol:String) -> Vector2:
+	var returned := Vector2.ZERO
+	var _temp := symbol_libraries[symbol_library_index]
+	if is_instance_valid(_temp):
+		returned = Vector2(
+			_temp.get_symbol_rect(le_symbol).size.x,
+			_temp.get_symbol_rect(le_symbol).size.y
+		)
+	return returned
 
 ## Clear atlases and reset some variables.
 func clear() -> void:

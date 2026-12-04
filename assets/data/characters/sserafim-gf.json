@@ -1,0 +1,249 @@
+{
+	"animations": [
+		{
+			"name": "danceLeft",
+			"prefix": "gf idle",
+			"offsets": [
+				0,
+				0
+			],
+			"framerate": 24.0,
+			"frames": [
+				0.0,
+				1.0,
+				2.0,
+				3.0,
+				4.0,
+				5.0,
+				6.0,
+				7.0,
+				8.0,
+				9.0,
+				10.0,
+				11.0,
+				12.0,
+				13.0,
+				14.0
+			],
+			"loop": false
+		},
+		{
+			"name": "danceRight",
+			"prefix": "gf idle",
+			"offsets": [
+				0,
+				0
+			],
+			"framerate": 24.0,
+			"frames": [
+				15.0,
+				16.0,
+				17.0,
+				18.0,
+				19.0,
+				20.0,
+				21.0,
+				22.0,
+				23.0,
+				24.0,
+				25.0,
+				26.0,
+				27.0,
+				28.0,
+				29.0
+			],
+			"loop": false
+		},
+		{
+			"name": "singLEFT",
+			"prefix": "gf left",
+			"offsets": [
+				-11,
+				-7
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWN",
+			"prefix": "gf down",
+			"offsets": [
+				-1,
+				8
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUP",
+			"prefix": "gf up",
+			"offsets": [
+				-1,
+				-7
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHT",
+			"prefix": "gf right",
+			"offsets": [
+				-1,
+				-4
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFTmiss",
+			"prefix": "gf miss left 1",
+			"offsets": [
+				-125,
+				145
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWNmiss",
+			"prefix": "gf miss down 1",
+			"offsets": [
+				-125,
+				145
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUPmiss",
+			"prefix": "gf miss up 1",
+			"offsets": [
+				-125,
+				145
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHTmiss",
+			"prefix": "gf miss right 1",
+			"offsets": [
+				-125,
+				145
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFT-beautiful",
+			"prefix": "gf left 2",
+			"offsets": [
+				262,
+				395
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWN-beautiful",
+			"prefix": "gf down 2",
+			"offsets": [
+				262,
+				395
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUP-beautiful",
+			"prefix": "gf up 2",
+			"offsets": [
+				262,
+				395
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHT-beautiful",
+			"prefix": "gf right 2",
+			"offsets": [
+				262,
+				395
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFTmiss-beautiful",
+			"prefix": "gf miss left 2",
+			"offsets": [
+				-128,
+				146
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWNmiss-beautiful",
+			"prefix": "gf miss down 2",
+			"offsets": [
+				-128,
+				146
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUPmiss-beautiful",
+			"prefix": "gf miss up 2",
+			"offsets": [
+				-128,
+				146
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHTmiss-beautiful",
+			"prefix": "gf miss right 2",
+			"offsets": [
+				-128,
+				146
+			],
+			"framerate": 24.0,
+			"frames": [],
+			"loop": false
+		}
+	],
+	"path": "characters/sserafim/sserafim-gf",
+	"death_char": "bf-dead",
+	"icon": "gf",
+	"facing_left": false,
+	"antialiasing": true,
+	"cam_offset": [
+		0,
+		0
+	],
+	"pos_offset": [
+		0,
+		0
+	],
+	"sing_dur": 4,
+	"scale": 1.0
+}

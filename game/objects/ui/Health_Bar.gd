@@ -1,3 +1,4 @@
+@tool
 class_name HealthBar; extends Control;
 
 @onready var bar = $Bar
@@ -14,10 +15,10 @@ var height:float:
 		value = new_val
 		$Bar.value = value
 
-var fill_mode:int = 1:
-	set(new_fill):
-		fill_mode = clampi(new_fill, 0, 3)
-		$Bar.fill_mode = fill_mode
+@export var flipped:bool = false:
+	set(flip):
+		flipped = flip
+		$Bar.fill_mode = 0 if flipped else 1
 
 @export var left_color:Color = Color.RED:
 	set(new):
@@ -28,6 +29,14 @@ var fill_mode:int = 1:
 	set(new):
 		right_color = new
 		$Bar.get_theme_stylebox("fill").bg_color = new
+
+@export var border_size:int = 5:
+	set(new):
+		border_size = new
+		for edge in ['left', 'top', 'right', 'bottom']:
+			$Bar.get_theme_stylebox('background').set('border_width_'+ edge, new)
+			$Bar.get_theme_stylebox('background').set('expand_margin_'+ edge, new)
+
 
 var style_box:Dictionary = {'background': null, 'fill': null}
 func set_colors(left:Color, right:Color) -> void: # i might use this maybe who knows

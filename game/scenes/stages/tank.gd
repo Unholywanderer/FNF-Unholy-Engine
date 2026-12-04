@@ -14,8 +14,7 @@ func countdown_start() -> void:
 		$CharGroup/Tanky.queue_free()
 		return
 
-	if !Game.persist.get('seen_cutscene') and dad.cur_char == 'tankman':
-		Game.persist.set('seen_cutscene', true)
+	if !Constants.get_temp('seen_cutscene') and dad.cur_char == 'tankman':
 		dad.hide()
 		UI.toggle_objects(false)
 		UI.pause_countdown = true
@@ -35,6 +34,7 @@ func countdown_start() -> void:
 
 		var cutscene := Cutscene.new()
 		cutscene.finished.connect(func():
+			Constants.set_temp('seen_cutscene', true)
 			Audio.stop_music(true)
 			UI.toggle_objects(true)
 			UI.start_countdown(true)
@@ -82,7 +82,7 @@ func countdown_start() -> void:
 				gf.hide()
 				boyfriend.z_index = 2
 
-				var funny_bf = AnimatedSprite2D.new()
+				var funny_bf := AnimatedSprite2D.new()
 				funny_bf.sprite_frames = load('res://assets/images/characters/bf/char.res')
 				funny_bf.centered = false
 				funny_bf.position = boyfriend.position + Vector2(5, 20)
@@ -92,6 +92,7 @@ func countdown_start() -> void:
 				funny_bf.z_index = 2
 
 				var pico := Atlas.new()
+				pico.centered = false
 				pico.add_atlas('images/stages/tank/cutscenes/stressPico')
 				pico.position = gf.position + Vector2(180, 347)
 				$CharGroup.add_child(pico)

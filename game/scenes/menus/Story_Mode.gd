@@ -19,9 +19,9 @@ var precache = {}
 func _ready():
 	if !Audio.playing_music:
 		Audio.play_music('freakyMenu', true, 0.7)
-	Discord.change_presence('I play FNF for the plot', 'Story Mode')
+	DiscordRPC.change_presence('I play FNF for the plot', 'Story Mode')
 
-	var to_add = Game.week_list
+	var to_add = Constants.week_list
 
 	for file in DirAccess.get_files_at('res://assets/data/weeks'):
 		var file_name = file.to_lower().strip_edges()
@@ -33,10 +33,10 @@ func _ready():
 		var week_data = JsonHandler.parse_week(to_add[i])
 		if week_data.has('hideStory') and week_data.hideStory: continue
 
-		for char in week_data.weekCharacters:
-			if precache.has(char): continue
-			if ResourceLoader.exists('res://assets/images/story_mode/characters/'+ char +'.res'):
-				precache[char] = load('res://assets/images/story_mode/characters/'+ char +'.res')
+		for peep in week_data.weekCharacters:
+			if precache.has(peep): continue
+			if ResourceLoader.exists('res://assets/images/story_mode/characters/'+ peep +'.res'):
+				precache[peep] = load('res://assets/images/story_mode/characters/'+ peep +'.res')
 
 		var diffs = week_data.difficulties if week_data.has('difficulties') else []
 		var song_list:Array[String] = []
@@ -51,8 +51,8 @@ func _ready():
 		week_names.append(new_week.week_name)
 		weeks.append(new_week)
 
-	if Game.persist.week_int > -1: cur_week = Game.persist.week_int
-	if Game.persist.week_diff > -1: cur_diff = Game.persist.week_diff
+	if Game.week_int > -1: cur_week = Game.week_int
+	if Game.week_diff > -1: cur_diff = Game.week_diff
 
 	var last_week = weeks[cur_week]
 	cur_diff = clampi(cur_diff, 0, last_week.diff_list.size())
@@ -79,7 +79,7 @@ func _unhandled_key_input(event:InputEvent) -> void:
 		var week = weeks[cur_week]
 		Audio.stop_music()
 		Conductor.reset()
-		Game.persist.song_list = week.song_list
+		Game.song_list = week.song_list
 		JsonHandler.parse_song(week.song_list[0], week.diff_list[cur_diff])
 		Game.switch_scene('Play_Scene')
 
@@ -124,6 +124,7 @@ func update_diff(amount:int = 0):
 		diff_txt.text = da_diffs[cur_diff].to_upper()
 
 	if diff_str != da_diffs[cur_diff]:
+		@warning_ignore("incompatible_ternary")
 		var to_affect = diff_spr if exist else diff_txt
 
 		diff_str = da_diffs[cur_diff]
@@ -139,8 +140,8 @@ func update_list(amount:int = 0):
 	cur_week = wrapi(cur_week + amount, 0, weeks.size())
 	$InfoBar/Name.text = weeks[cur_week].story_name.to_upper()
 
-	Game.persist.week_int = cur_week
-	Game.persist.week_diff = cur_diff
+	Game.week_int = cur_week
+	Game.week_diff = cur_diff
 
 	for i in weeks[cur_week].character_list:
 		pass
@@ -163,6 +164,7 @@ class MenuChar extends AnimatedSprite2D:
 
 	func _init() -> void:
 		animation_finished.connect(dance)
+		sprite_frames
 
 	func switch(new:SpriteFrames):
 		sprite_frames = new

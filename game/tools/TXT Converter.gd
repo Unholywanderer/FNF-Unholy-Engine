@@ -71,7 +71,7 @@ func convert_xml() -> void:
 			print(path_string + " loading failed.")
 
 func _ready() -> void:
-	Game.set_mouse_visibility(true)
+	Game.mouse_visible = true
 	Audio.play_music('artisticExpression')
 
 func _process(_delta :float) -> void:

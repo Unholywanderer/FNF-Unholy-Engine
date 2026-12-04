@@ -1,7 +1,7 @@
 extends Node2D
 
 var from_story:bool = false
-var score_data:ScoreData = Game.persist.scoring if Game.persist.scoring else ScoreData.new()
+var score_data:ScoreData = Game.scoring if Game.scoring else ScoreData.new()
 var rank:String = score_data.rank
 var player:String = 'bf'
 
@@ -38,6 +38,7 @@ func _ready() -> void:
 		match item.renderType:
 			'animateatlas':
 				new_item = Atlas.new()
+				new_item.centered = false
 				new_item.add_atlas('images/'+ item.assetPath)
 				new_item.frame = 0
 				new_item.playing = false
@@ -138,7 +139,7 @@ func _ready() -> void:
 			get_tree().create_timer((item.delay if item.has('delay') else 0), false).timeout.connect(func():
 				if !items[i]: return
 				items[i].visible = true
-				if items[i] is AnimateSymbol:
+				if items[i] is AnimateSymbol2D:
 					items[i].playing = true
 				else:
 					items[i].play()
@@ -168,7 +169,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Audio.play_music('freakyMenu', true, 0.7)
-	Game.persist.scoring = null
+	Game.scoring = null
 
 var speed:Vector2 = Vector2(1, 1)
 func _process(delta:float) -> void:

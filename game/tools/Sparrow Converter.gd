@@ -10,7 +10,7 @@ var source_file: String = ''
 @onready var status: Label = %status
 
 func _ready() -> void:
-	Game.set_mouse_visibility(true)
+	Game.mouse_visible = true
 	Audio.play_music('artisticExpression')
 
 func _unhandled_input(event: InputEvent) -> void:

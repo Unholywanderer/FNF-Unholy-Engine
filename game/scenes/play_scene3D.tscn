@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://yjfk1rcs8byr"]
+
+[ext_resource type="Script" uid="uid://bva5ois3b6exl" path="res://game/scenes/Play_Scene.gd" id="1_bjynt"]
+[ext_resource type="PackedScene" uid="uid://c0w7bffyud3s7" path="res://game/objects/ui.tscn" id="2_fmbkn"]
+
+[node name="Play_Scene" type="Node3D" unique_id=1620104263]
+script = ExtResource("1_bjynt")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=813991725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 640, 360, 0)
+current = true
+
+[node name="UI" parent="." unique_id=1483092787 instance=ExtResource("2_fmbkn")]
+
+[node name="OtherUI" type="CanvasLayer" parent="." unique_id=2074639870]

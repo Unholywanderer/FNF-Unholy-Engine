@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://dy6ra5sr6shul"]
+[gd_scene format=3 uid="uid://dy6ra5sr6shul"]
 
 [sub_resource type="Theme" id="Theme_51njo"]
 
-[node name="Song" type="Control"]
+[node name="Song" type="Control" unique_id=1206309057]
 custom_minimum_size = Vector2(380, 300)
 layout_mode = 3
 anchor_right = 0.297
@@ -11,7 +11,7 @@ offset_right = -380.16
 offset_bottom = -439.2
 metadata/_tab_index = 4
 
-[node name="Song" type="LineEdit" parent="."]
+[node name="Song" type="LineEdit" parent="." unique_id=1720873482]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 10.0
@@ -23,7 +23,7 @@ alignment = 1
 select_all_on_focus = true
 caret_blink = true
 
-[node name="BPM" type="SpinBox" parent="."]
+[node name="BPM" type="SpinBox" parent="." unique_id=11378743]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 50.0
@@ -32,14 +32,15 @@ offset_bottom = 85.0
 theme = SubResource("Theme_51njo")
 min_value = 1.0
 max_value = 999.0
-step = 0.0
+step = 0.001
 value = 100.0
 alignment = 1
 suffix = "BPM"
 custom_arrow_step = 0.1
+custom_arrow_round = true
 select_all_on_focus = true
 
-[node name="Speed" type="SpinBox" parent="."]
+[node name="Speed" type="SpinBox" parent="." unique_id=443358755]
 layout_mode = 0
 offset_left = 155.0
 offset_top = 50.0
@@ -53,7 +54,7 @@ alignment = 1
 custom_arrow_step = 0.1
 select_all_on_focus = true
 
-[node name="Player1" type="MenuButton" parent="."]
+[node name="Player1" type="MenuButton" parent="." unique_id=796486308]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 140.0
@@ -64,7 +65,7 @@ text = "Player 1"
 flat = false
 text_overrun_behavior = 3
 
-[node name="Text" type="Label" parent="Player1"]
+[node name="Text" type="Label" parent="Player1" unique_id=732322965]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 33.0
@@ -74,7 +75,7 @@ theme_override_font_sizes/font_size = 15
 text = "Player"
 horizontal_alignment = 1
 
-[node name="Player2" type="MenuButton" parent="."]
+[node name="Player2" type="MenuButton" parent="." unique_id=36130785]
 layout_mode = 0
 offset_left = 270.0
 offset_top = 140.0
@@ -85,7 +86,7 @@ text = "Player 2"
 flat = false
 text_overrun_behavior = 3
 
-[node name="Text" type="Label" parent="Player2"]
+[node name="Text" type="Label" parent="Player2" unique_id=1240029770]
 layout_mode = 0
 offset_top = 33.0
 offset_right = 100.0
@@ -94,7 +95,7 @@ theme_override_font_sizes/font_size = 15
 text = "Opponent"
 horizontal_alignment = 1
 
-[node name="GF" type="MenuButton" parent="."]
+[node name="GF" type="MenuButton" parent="." unique_id=921451367]
 layout_mode = 0
 offset_left = 140.0
 offset_top = 140.0
@@ -105,7 +106,7 @@ text = "GF"
 flat = false
 text_overrun_behavior = 3
 
-[node name="Text" type="Label" parent="GF"]
+[node name="Text" type="Label" parent="GF" unique_id=751796168]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 33.0
@@ -115,18 +116,18 @@ theme_override_font_sizes/font_size = 15
 text = "GF"
 horizontal_alignment = 1
 
-[node name="Stage" type="MenuButton" parent="."]
+[node name="Stage" type="MenuButton" parent="." unique_id=1102358548]
 layout_mode = 0
 offset_left = 270.0
 offset_top = 50.0
 offset_right = 370.0
 offset_bottom = 85.0
-tooltip_text = "The song's GF/Spectator character"
+tooltip_text = "The song's stage"
 text = "Stage"
 flat = false
 text_overrun_behavior = 3
 
-[node name="Text" type="Label" parent="Stage"]
+[node name="Text" type="Label" parent="Stage" unique_id=924846127]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 31.0
@@ -135,31 +136,3 @@ offset_bottom = 54.0
 theme_override_font_sizes/font_size = 15
 text = "Stage"
 horizontal_alignment = 1
-
-[node name="Clear" type="Button" parent="."]
-self_modulate = Color(1, 0, 0, 1)
-layout_mode = 0
-offset_left = 85.0
-offset_top = 230.0
-offset_right = 285.0
-offset_bottom = 265.0
-focus_mode = 0
-text = "Clear"
-
-[node name="NotesBox" type="CheckBox" parent="Clear"]
-layout_mode = 0
-offset_left = -4.0
-offset_top = 35.0
-offset_right = 70.0
-offset_bottom = 66.0
-focus_mode = 0
-text = "Notes"
-
-[node name="EventBox" type="CheckBox" parent="Clear"]
-layout_mode = 0
-offset_left = 121.0
-offset_top = 35.0
-offset_right = 200.0
-offset_bottom = 66.0
-focus_mode = 0
-text = "Events"

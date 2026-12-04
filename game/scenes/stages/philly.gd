@@ -2,38 +2,30 @@ extends StageBase
 
 # Blammed Shit #
 var blammed_shader:ShaderMaterial
-var can_blam:bool = false
-var blammin:bool = false:
+var blammable:bool = false
+var enable_blam:bool = false:
 	set(blam):
-		if blam == blammin: return
+		if blam == enable_blam: return
+		var exclude = [$City, $Windows, $Black] # never hide you
 		for i in get_children():
-			if i is not Character:
-				i.visible = !blam
-		$City.visible = true
+			if i is Character or i in exclude: continue
+			i.visible = !blam
+
 		$Windows/Line.visible = blam
 		$City/Sprite.modulate.a = 0.4 if blam else 1.0
-		$Windows.visible = true
-		$Black.visible = true
 		$Gradifloor.visible = blam
-		blammin = blam
+		enable_blam = blam
+
+		for i in [boyfriend, gf, dad]:
+			if i == null: continue
+			i.material = (blammed_shader.duplicate() if blam else null)
 
 		if blam:
-			for i in [boyfriend, gf, dad]:
-				if i == null: continue
-				i.material = blammed_shader.duplicate()
-
 			boyfriend.material.set_shader_parameter('outline_color', Color.CYAN)
 			gf.material.set_shader_parameter('outline_color', Color.MAROON)
 			dad.material.set_shader_parameter('outline_color', Color.GREEN_YELLOW)
 
-			#UI.icon_p1.material = boyfriend.material
-			#UI.icon_p2.material = dad.material
-		else:
-			for i in [boyfriend, gf, dad]:
-				if i == null: continue
-				i.material = null
-
-@onready var initial_points:Array = $Windows/Line.points
+@onready var initial_points:PackedVector2Array = $Windows/Line.points
 var spec = AudioServer.get_bus_effect_instance(1, 0)
 
 var windows:Array = ['31A2FD', '31FD8C', 'FB33F5', 'FD4531', 'FBA633'] # window colors so fancy wow woah woaoh
@@ -41,16 +33,11 @@ var windows:Array = ['31A2FD', '31FD8C', 'FB33F5', 'FD4531', 'FBA633'] # window 
 var train:Train = Train.new(Vector2(2000, 360))
 func _ready():
 	if SONG.song.to_lower().contains('blammed'):
-		can_blam = true
-		blammed_shader = ShaderMaterial.new()
-		blammed_shader.shader = load('res://game/resources/shaders/blammed.gdshader')
+		blammable = true
+		blammed_shader = Util.load_shader('blammed')
 		blammed_shader.set_shader_parameter('outline_threshold', 0.03)
 		blammed_shader.set_shader_parameter('black_threshold', 0.25)
 
-	default_zoom = 1.05
-	bf_pos += Vector2(70, -50)
-	dad_pos += Vector2(100, -50)
-	gf_pos.x += 100
 	add_child(train)
 	move_child(train, 5)
 
@@ -66,7 +53,7 @@ func countdown_start():
 func _process(delta):
 	$Windows/Sprite.self_modulate.a -= (Conductor.crochet / 1000.0) * delta * 1.5
 
-	if blammin:
+	if enable_blam:
 		var prev_hz:float = 0.0
 		for i in initial_points.size():
 			var hz:float = float(i) * 11025.0 / float(initial_points.size())
@@ -77,16 +64,16 @@ func _process(delta):
 			prev_hz = hz
 	else:
 		for i in initial_points.size():
-			var lin = $Windows/Line.get_point_position(i)
-			var ini = initial_points[i]
-			$Windows/Line.set_point_position(i, Vector2(lerpf(lin.x, ini.x, delta * 2), lerpf(lin.y, ini.y, delta * 2)))
+			var lin:Vector2 = $Windows/Line.get_point_position(i)
+			var ini := initial_points[i]
+			$Windows/Line.set_point_position(i, lin.lerp(ini, exp(-delta * 2)))
 
 var last_color:String
 func beat_hit(beat:int):
 	train.beat_hit(beat)
-	if can_blam:
-		if beat == 128: blammin = true
-		if beat == 192: blammin = false
+	match beat:
+		128 when blammable: enable_blam = true
+		192 when blammable: enable_blam = false
 
 	if beat % 4 == 0:
 		var can_cols = windows.duplicate()
@@ -111,30 +98,30 @@ class Train extends Sprite2D:
 		sound.stream = load('res://assets/sounds/train_passes.ogg')
 		add_child(sound)
 
-	func _process(delta):
-		if active:
-			frame_limit += delta
-			if frame_limit >= 1.0 / 24.0: #you gotta be kidding me
-				frame_limit = 0.0
-				if sound.get_playback_position() >= 4.7:
-					started = true
-					if Game.scene.gf.has_anim('hairBlow'):
-						Game.scene.gf.play_anim('hairBlow')
-						Game.scene.gf.can_dance = false
-					#var last_frame:int = Game.scene.gf.frame
-					#Game.scene.gf.play_anim(Game.scene.gf.animation +'-hair')
-					#Game.scene.gf.frame = last_frame
+	func _process(delta:float):
+		if !active: return
+		frame_limit += delta
+		if frame_limit >= 1.0 / 24.0: #you gotta be kidding me
+			frame_limit = 0.0
+			if sound.get_playback_position() >= 4.7:
+				started = true
+				if Game.scene.gf.has_anim('hairBlow'):
+					Game.scene.gf.play_anim('hairBlow')
+					Game.scene.gf.can_dance = false
+				#var last_frame:int = Game.scene.gf.frame
+				#Game.scene.gf.play_anim(Game.scene.gf.animation +'-hair')
+				#Game.scene.gf.frame = last_frame
 
-				if started:
-					position.x -= 400
-					if position.x < -2000 && !stopping:
-						position.x = -1150
-						cars -= 1
-						if cars < 1:
-							stopping = true
+			if started:
+				position.x -= 400
+				if position.x < -2000 && !stopping:
+					position.x = -1150
+					cars -= 1
+					if cars < 1:
+						stopping = true
 
-					if position.x < -4000 && stopping:
-						restart()
+				if position.x < -4000 && stopping:
+					restart()
 
 	var dance_gf:bool = false
 	func beat_hit(beat:int):
@@ -154,7 +141,7 @@ class Train extends Sprite2D:
 			geef.danced = false
 			geef.can_dance = true
 
-		position.x = Game.screen[0] + 300
+		position.x = 2000
 		active = false
 		cars = 8
 		stopping = false

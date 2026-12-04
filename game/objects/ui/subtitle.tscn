@@ -12,14 +12,11 @@ script/source = "extends Control
 	set(new):
 		text = new
 		$Label.text = new
-		#$Box.size = $Label.size
+		$Box.size.y = max($Label.size.y, $Box.size.y)
 @export var icon:String = '':
 	set(new):
 		icon = new
 		$Icon.change_icon(new)
-
-func _process(delta:float) -> void:
-	pass
 "
 
 [sub_resource type="LabelSettings" id="LabelSettings_rlm78"]
@@ -39,21 +36,19 @@ grow_horizontal = 2
 grow_vertical = 2
 script = SubResource("GDScript_h3xpt")
 
-[node name="Box" type="ColorRect" parent="." unique_id=394501881]
+[node name="Box" type="Panel" parent="." unique_id=1295696791]
 show_behind_parent = true
 layout_mode = 0
 offset_right = 600.0
 offset_bottom = 115.0
-color = Color(0.038397163, 0.038397174, 0.038397145, 0.78431374)
 
-[node name="Outline" type="ColorRect" parent="Box" unique_id=2001104647]
+[node name="Outline" type="Panel" parent="Box" unique_id=373413967]
 show_behind_parent = true
 layout_mode = 0
-offset_left = -2.5
-offset_top = -2.5
-offset_right = 602.5
-offset_bottom = 117.5
-color = Color(0.27022192, 0.27022192, 0.2702219, 1)
+offset_left = -3.5
+offset_top = -3.5
+offset_right = 603.5
+offset_bottom = 118.5
 
 [node name="Label" type="Label" parent="." unique_id=1913207482]
 layout_mode = 0

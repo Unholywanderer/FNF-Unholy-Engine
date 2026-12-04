@@ -1,8 +1,8 @@
-class_name TypedLabel; extends Label;
+class_name TypedLabel; extends RichTextLabel;
 ## Funny text that can be typed like haxe no way
 
 ## Emitted when all the letters are visible
-signal finished
+signal finishedd
 
 @onready var timer:Timer = %TextTimer
 
@@ -26,6 +26,7 @@ var vis_chars:int = 0:
 		visible_characters = vis_int
 		vis_chars = vis_int
 		if sound_on_spaces or text[vis_chars - 1] != ' ':
+			if text_sound.is_empty(): text_sound = 'dia_Speak'
 			var beep := Audio.return_sound(text_sound, true) #Audio.play_sound('dia_Speak', 1, true)
 			beep.pitch_scale = randf_range(lowest, highest)
 			beep.volume_db = linear_to_db(0.8)
@@ -33,7 +34,7 @@ var vis_chars:int = 0:
 		if visible_characters >= get_total_character_count() or vis_int == -1:
 			vis_chars = -1
 			timer.stop()
-			finished.emit()
+			finishedd.emit()
 
 func start() -> void:
 	if !timer:

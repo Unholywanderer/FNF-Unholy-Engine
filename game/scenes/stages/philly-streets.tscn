@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://cpk88phsyg88s" path="res://game/objects/ScrollSprite.gd" id="2_oc14b"]
 [ext_resource type="Texture2D" uid="uid://c5gqsyh3kj73c" path="res://assets/images/stages/philly-streets/skybox.png" id="3_qsx48"]
 [ext_resource type="Texture2D" uid="uid://cn72yqpp04cg" path="res://assets/images/stages/philly-streets/skyline.png" id="4_gs54s"]
+[ext_resource type="Script" uid="uid://5fycgg6w85mm" path="res://game/objects/BackdropSprite.gd" id="4_h4eg4"]
 [ext_resource type="Texture2D" uid="uid://2ocv1kknnm1j" path="res://assets/images/stages/philly-streets/foregroundCity.png" id="5_jhuvl"]
 [ext_resource type="Texture2D" uid="uid://dcmnt4rs0ma6h" path="res://assets/images/stages/philly-streets/construction.png" id="6_lmxlh"]
 [ext_resource type="Texture2D" uid="uid://j6b1xmscmlf8" path="res://assets/images/stages/philly-streets/highwayLights.png" id="7_2j37a"]
@@ -16,9 +17,9 @@
 [ext_resource type="SpriteFrames" uid="uid://c8xjkosko2jyi" path="res://assets/images/stages/philly-streets/traffic.res" id="12_n1j8s"]
 [ext_resource type="Texture2D" uid="uid://dlmaetgi2ouy7" path="res://assets/images/stages/philly-streets/traffic_lightmap.png" id="13_vbm05"]
 [ext_resource type="Script" uid="uid://ctnes3nxk1qlt" path="res://game/objects/Atlas.gd" id="15_n1j8s"]
-[ext_resource type="Script" uid="uid://dy4vnmv4435ty" path="res://addons/gdanimate-rewrite/animate_atlas.gd" id="16_oxk7t"]
+[ext_resource type="Script" uid="uid://dy4vnmv4435ty" path="res://addons/gdanimate/formats/animate_symbol_library.gd" id="16_oxk7t"]
 [ext_resource type="SpriteFrames" uid="uid://ocr3n1yc1jsc" path="res://assets/images/stages/philly-streets/effects/spraypaintExplosionEZ.res" id="16_vbm05"]
-[ext_resource type="Script" uid="uid://dkyyuwqo0dy7q" path="res://addons/gdanimate-rewrite/adobe/adobe_atlas.gd" id="17_h4eg4"]
+[ext_resource type="Script" uid="uid://dkyyuwqo0dy7q" path="res://addons/gdanimate/formats/texture_atlas/atlas.gd" id="17_h4eg4"]
 [ext_resource type="Shader" uid="uid://kxrxkjkelq0r" path="res://game/resources/shaders/rain.gdshader" id="17_n1j8s"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_x0kr0"]
@@ -27,10 +28,10 @@ blend_mode = 1
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_aklk8"]
 blend_mode = 1
 
-[sub_resource type="Resource" id="Resource_eupqe"]
+[sub_resource type="Resource" id="Resource_xmi11"]
 script = ExtResource("17_h4eg4")
-folder_path = "res://assets/images/stages/philly-streets/effects/spraycan/"
-format = "adobe"
+folder = "res://assets/images/stages/philly-streets/effects/spraycan"
+override_enable = false
 metadata/_custom_type_script = "uid://dkyyuwqo0dy7q"
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vbm05"]
@@ -42,6 +43,12 @@ shader_parameter/Scale = 1.0
 shader_parameter/intensity = 0.1
 shader_parameter/speed = 1.0
 shader_parameter/RainColor = Color(0.7, 0.8, 0.9, 1)
+
+[sub_resource type="Curve2D" id="Curve2D_h4eg4"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 2795.4, 1018.7, 443.22302, 9.317, -443.22302, -9.317, 2093.4, 781.7, 0, 0, 0, 0, 1263.4, 870.7)
+}
+point_count = 3
 
 [node name="Philly Streets" type="Node2D" unique_id=801075124]
 script = ExtResource("1_gj0t7")
@@ -56,14 +63,18 @@ dad_cam_offset = Vector2(200, 0)
 script = ExtResource("2_oc14b")
 scroll_factor = Vector2(0.1, 0.1)
 
-[node name="Sprite" type="Sprite2D" parent="Skybox" unique_id=612304977]
+[node name="Sprite" type="Sprite2D" parent="Skybox" unique_id=2143646358]
 texture_repeat = 2
 position = Vector2(-550, -280)
 scale = Vector2(0.65, 0.65)
 texture = ExtResource("3_qsx48")
 centered = false
 region_enabled = true
-region_rect = Rect2(0, 0, 3850, 718)
+region_rect = Rect2(2492.3286, 0, 2922, 718)
+script = ExtResource("4_h4eg4")
+width = 2922.0
+scroll_direction = Vector2(-22, 0)
+metadata/_custom_type_script = "uid://5fycgg6w85mm"
 
 [node name="Skyline" type="Node2D" parent="." unique_id=1893243246]
 script = ExtResource("2_oc14b")
@@ -112,12 +123,16 @@ centered = false
 script = ExtResource("2_oc14b")
 scroll_factor = Vector2(0.8, 1)
 
-[node name="Sprite" type="Sprite2D" parent="Smog" unique_id=1760374115]
+[node name="Sprite" type="Sprite2D" parent="Smog" unique_id=1595160767]
+texture_repeat = 2
 position = Vector2(-6, 245)
 texture = ExtResource("9_y50c5")
 centered = false
 region_enabled = true
-region_rect = Rect2(0, 0, 2761, 1125)
+region_rect = Rect2(449.1139, 0, 2761, 1125)
+script = ExtResource("4_h4eg4")
+scroll_direction = Vector2(22, 0)
+metadata/_custom_type_script = "uid://5fycgg6w85mm"
 
 [node name="Car2" type="Node2D" parent="." unique_id=1805483757]
 script = ExtResource("2_oc14b")
@@ -166,11 +181,13 @@ centered = false
 
 [node name="CharGroup" type="Node2D" parent="." unique_id=723428674]
 
-[node name="SprayCan" type="Node2D" parent="." unique_id=1037310085]
+[node name="SprayCan" type="Node2D" parent="." unique_id=1592490225]
 visible = false
-position = Vector2(630, 400)
+position = Vector2(1550, 848)
 script = ExtResource("15_n1j8s")
-atlases = Array[ExtResource("16_oxk7t")]([SubResource("Resource_eupqe")])
+symbol_libraries = Array[ExtResource("16_oxk7t")]([SubResource("Resource_xmi11")])
+symbol = &"Can with Labels"
+centered = false
 metadata/_custom_type_script = "uid://ctnes3nxk1qlt"
 
 [node name="Explosion" type="AnimatedSprite2D" parent="." unique_id=317191049]
@@ -195,3 +212,11 @@ metadata/_custom_type_script = "uid://cpk88phsyg88s"
 material = SubResource("ShaderMaterial_vbm05")
 offset_right = 2959.0
 offset_bottom = 1624.0
+
+[node name="Path2D2" type="Path2D" parent="." unique_id=2079961469]
+visible = false
+curve = SubResource("Curve2D_h4eg4")
+
+[node name="Line" type="Line2D" parent="." unique_id=1587395568]
+visible = false
+points = PackedVector2Array(2795.4, 1018.7, 2092, 778, 1263.4, 870.7)

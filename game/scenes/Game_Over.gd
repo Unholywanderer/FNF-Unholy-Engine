@@ -55,15 +55,10 @@ var _death_audio:AudioStreamPlayer
 
 func _ready():
 	Audio.stop_all_sounds()
-
-	#Conductor.process_mode = Node.PROCESS_MODE_ALWAYS
-	#Conductor.beat_hit.connect(beat_hit)
-	#Conductor.reset()
-	#Conductor.bpm = bpm
 	Conductor.paused = true
 
 	Game.focus_change.connect(focus_change)
-	Discord.change_presence('Game Over | %s - %s' % [this.SONG.song.capitalize(), JsonHandler.cur_diff.to_upper()], 'MOTHER FUCK')
+	DiscordRPC.change_presence('Game Over | %s - %s' % [this.SONG.song.capitalize(), JsonHandler.cur_diff.to_upper()], 'Whoops')
 	follow_bg()
 
 	on_game_over.connect(this.stage.game_over_start)
@@ -73,8 +68,11 @@ func _ready():
 	bf = this.boyfriend
 	bf.global_position = this.stage.bf_pos
 	bf.reparent(self)
-	bf.load_char(death_char) # godot quirk makes the game over char flip weirdly whenever theres -1 scale
+	if !death_char.is_empty():
+		bf.load_char(death_char)
 	bf.play_anim('deathStart', true) # apply the offsets
+	bf.transform.x = Vector2(bf.json.scale, 0) # godot quirk makes the game over char flip weirdly
+	bf.transform.y = Vector2(0, bf.json.scale) # whenever theres -1 scale, so grah or whatever
 
 	cam.process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -91,7 +89,7 @@ func _ready():
 
 var retried:bool = false
 var focused:bool = false
-func _process(delta):
+func _process(delta:float):
 	follow_bg()
 
 	if (bf.frame >= 14 or bf.anim_finished) and !focused:
@@ -100,8 +98,7 @@ func _process(delta):
 		cam.position = bf.get_cam_pos()
 
 	if !retried:
-		cam.zoom.x = lerpf(cam.zoom.x, 1.05, delta * 4)
-		cam.zoom.y = cam.zoom.x
+		cam.zoom = Vector2(1.05, 1.05).lerp(cam.zoom, exp(-delta * 5.0))
 
 		if Input.is_action_just_pressed('accept'):
 			on_game_over_confirm.emit(true)
@@ -144,9 +141,4 @@ func follow_bg() -> void:
 func focus_change(is_focused):
 	timer.paused = !is_focused
 	if _death_audio: _death_audio.stream_paused = !is_focused
-	if !is_focused:
-		#Conductor.process_mode = Node.PROCESS_MODE_DISABLED
-		bf.pause()
-	else:
-		#Conductor.process_mode = Node.PROCESS_MODE_ALWAYS
-		bf.play()
+	bf.call('pause' if !is_focused else 'play')

@@ -1,16 +1,20 @@
-## Class for stages. Make sure that if you're adding one, it extends this script.
+## Class for stages. Make sure that if you're adding one, it extends this Node.
 class_name StageBase extends Node2D
 
 @export var default_zoom:float = 0.8
 @export var cam_speed:float = 4.0
 
+@export var show_bf:bool = true
+@export var show_dad:bool = true
+@export var show_gf:bool = true
+
 ## Current scene the stage is on, most likely Play_Scene
-var Main:
-	get: return Game.scene
-var UI:
-	get: return Game.scene.ui
-var SONG:
-	get: return Game.scene.SONG
+var Main:Node:
+	get: return get_parent() # null check these things
+var UI:CanvasLayer:
+	get: return get_parent().get('ui')
+var SONG:Dictionary:
+	get: return get_parent().SONG
 
 var cur_beat:int:
 	get: return int(Conductor.cur_beat)
@@ -27,14 +31,21 @@ var gf:Character:
 	get: return Game.scene.get('gf')
 
 # initial positions the characters will take
+@export_category('Initial Positions')
 @export var bf_pos:Vector2 = Vector2(770, 100)
 @export var dad_pos:Vector2 = Vector2(100, 100)
 @export var gf_pos:Vector2 = Vector2(550, 100)
 
 # added onto the character's camera position
+@export_category('Camera Offsets')
 @export var bf_cam_offset:Vector2 = Vector2(0, 0)
 @export var dad_cam_offset:Vector2 = Vector2(0, 0)
 @export var gf_cam_offset:Vector2 = Vector2(0, 0)
+func get_cam_offset(character:Character) -> Vector2:
+	match character:
+		gf: return gf_cam_offset
+		dad: return dad_cam_offset
+	return bf_cam_offset
 
 # song functions for signals
 func post_ready() -> void: pass

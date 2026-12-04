@@ -1,7 +1,7 @@
 extends StageBase
 
-var parents:AnimateSymbol
-var santa:AnimateSymbol
+var parents:Atlas
+var santa:Atlas
 func post_ready() -> void:
 	var new = ShaderMaterial.new()
 	new.shader = load('res://game/resources/shaders/adjust_color.gdshader')

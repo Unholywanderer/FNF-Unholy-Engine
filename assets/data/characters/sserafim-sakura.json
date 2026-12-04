@@ -1,0 +1,338 @@
+{
+	"animations": [
+		{
+			"name": "idle",
+			"prefix": "idle",
+			"offsets": [
+				0,
+				0
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFT",
+			"prefix": "sakura left pose",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWN",
+			"prefix": "sakura down pose",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUP",
+			"prefix": "sakura up pose",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHT",
+			"prefix": "sakura right pose",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFTmiss",
+			"prefix": "sakura miss left pose",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWNmiss",
+			"prefix": "sakura miss down pose",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUPmiss",
+			"prefix": "sakura miss up pose",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHTmiss",
+			"prefix": "sakura miss right pose",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFT-joint",
+			"prefix": "joint pose left",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWN-joint",
+			"prefix": "joint pose down",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUP-joint",
+			"prefix": "joint pose up",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHT-joint",
+			"prefix": "joint pose right",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFTmiss-joint",
+			"prefix": "joint miss left",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWNmiss-joint",
+			"prefix": "joint miss down",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUPmiss-joint",
+			"prefix": "joint miss up",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHTmiss-joint",
+			"prefix": "joint miss right",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFT-bf1",
+			"prefix": "bf left pose 1",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWN-bf1",
+			"prefix": "bf down pose 1",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUP-bf1",
+			"prefix": "bf up pose 1",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHT-bf1",
+			"prefix": "bf right pose 1",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFT-bf2",
+			"prefix": "bf left pose 2",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWN-bf2",
+			"prefix": "bf down pose 2",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUP-bf2",
+			"prefix": "bf up pose 2",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHT-bf2",
+			"prefix": "bf right pose 2",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singLEFTmiss-bf2",
+			"prefix": "style miss left",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singDOWNmiss-bf2",
+			"prefix": "style miss down",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singUPmiss-bf2",
+			"prefix": "style miss up",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		},
+		{
+			"name": "singRIGHTmiss-bf2",
+			"prefix": "style miss right",
+			"offsets": [
+				311,
+				451
+			],
+			"framerate": 24,
+			"frames": [],
+			"loop": false
+		}
+	],
+	"path": "characters/bf/sakura",
+	"death_char": "bf-dead",
+	"icon": "bf",
+	"facing_left": true,
+	"antialiasing": true,
+	"cam_offset": [
+		-110,
+		110
+	],
+	"pos_offset": [
+		0,
+		85
+	],
+	"sing_dur": 4,
+	"scale": 1.0
+}

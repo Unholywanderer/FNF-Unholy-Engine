@@ -87,8 +87,8 @@ func _input(event: InputEvent) -> void:
 func beat_hit(_beat:int) -> void:
 	if player.cur_anim == 'idle':
 		player.play_anim('idle')
-	$Speakers/Sprite.playing = true
-	$Speakers/Sprite.frame = 0
+	$Speakers/Sprite.play()
+	#$Speakers/Sprite.frame = 0
 
 func align_icons() -> void:
 	for i:int in $Icons.get_child_count():
@@ -189,7 +189,7 @@ class DipshitPlayer extends Atlas:
 		if new_chill == char_name: return
 		loop = new_chill == 'locked'
 
-		atlases.clear()
+		symbol_libraries.clear()
 		_added_anims.clear()
 
 		add_atlas('images/char_select/dipshits/'+ new_chill +'Chill')

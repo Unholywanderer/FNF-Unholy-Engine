@@ -2,13 +2,16 @@
 
 [ext_resource type="Script" uid="uid://bva5ois3b6exl" path="res://game/scenes/Play_Scene.gd" id="1_86u4e"]
 [ext_resource type="PackedScene" uid="uid://c0w7bffyud3s7" path="res://game/objects/ui.tscn" id="2_5ylyw"]
+[ext_resource type="Script" uid="uid://d2ryy2g1r0wkx" path="res://game/objects/FunkCam.gd" id="2_gcswj"]
 
 [node name="Play_Scene" type="Node2D" unique_id=1442075146]
 script = ExtResource("1_86u4e")
 
-[node name="Camera" type="Camera2D" parent="." unique_id=1810301582]
+[node name="Camera" type="Camera2D" parent="." unique_id=1884461917]
 position = Vector2(640, 360)
 position_smoothing_enabled = true
+script = ExtResource("2_gcswj")
+metadata/_custom_type_script = "uid://d2ryy2g1r0wkx"
 
 [node name="UI" parent="." unique_id=1483092787 instance=ExtResource("2_5ylyw")]
 

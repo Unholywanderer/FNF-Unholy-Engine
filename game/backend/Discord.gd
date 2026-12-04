@@ -5,68 +5,120 @@ const INFO = [
 	{id = 1227081103932657664, l_img = 'daniel', l_txt = 'I LOVE DANIEL'}
 ]
 
+var _last_activity:DiscordActivity
+var current_data:Dictionary
+var client := DiscordClient.new()
+var assets := DiscordActivityAssets.new()
+var global_time:int:
+	get: return int(Time.get_unix_time_from_system() * 1000.0)
+
 var initalized:bool = false
-var discord_exists:bool = DiscordRPC.get_is_discord_working() # aint this a bitch, it dont work, ill just make it true
+var discord_exists:bool:
+	get: return client.get_status() == DiscordClientStatus.READY
 
 var can_rpc:bool:
-	get: return Prefs.allow_rpc and discord_exists
+	get: return Prefs.allow_rpc #and discord_exists
 
 var last_presence:Array[String] = ['Nutthin', 'Check it'] # hold the actual presence text, so it can swap
 func init_discord() -> void:
-	if initalized or !discord_exists: return
+	if initalized or !can_rpc: return
 	print('Initializing Discord...')
 
-	DiscordRPC.app_id = INFO[int(Prefs.daniel)].id
-	DiscordRPC.large_image = INFO[int(Prefs.daniel)].l_img
-	DiscordRPC.large_image_text = INFO[int(Prefs.daniel)].l_txt
-	DiscordRPC.start_timestamp = int(Time.get_unix_time_from_system())
+	current_data = INFO[int(Prefs.daniel)]
+	client.set_application_id(current_data.id)
 
-	DiscordRPC.run_callbacks()
-	DiscordRPC.refresh()
-	if last_presence != ['Nutthin', 'Check it']:
-		change_presence(last_presence[0], last_presence[1])
+	var activity := DiscordActivity.new()
+	activity.set_type(DiscordActivityTypes.PLAYING)
+
+	var timestamps := DiscordActivityTimestamps.new() # resets every change, mmm
+	timestamps.set_start(global_time)
+	activity.set_timestamps(timestamps)
+
+	assets.set_large_image(current_data.l_img)
+	assets.set_large_text(current_data.l_txt)
+	assets.set_large_url("https://github.com/Unholywanderer/FNF-Unholy-Engine")
+	#assets.set_small_image("happy-face")
+	#assets.set_small_text("Happy face")
+	#assets.set_invite_cover_image("thumbnail")
+	activity.set_assets(assets)
+
+	client.update_rich_presence(activity, _on_presence_update)
+
+	_last_activity = activity
 	initalized = true
 	print('Discord Initialized')
 
+var _retry_timer:Timer
+func _on_presence_update(result:DiscordClientResult) -> void:
+	if result.successful() or !can_rpc:
+		if _retry_timer: _retry_timer.queue_free()
+		return
+
+	_retry_timer = Timer.new()
+	Game.add(_retry_timer)
+	_retry_timer.start(0.5) # discord isnt open so lets just retry in a bit
+	_retry_timer.timeout.connect(func():
+		change_presence(last_presence[0], last_presence[1])
+	)
+
 func clear() -> void:
-	if !discord_exists: return
-	initalized = false
-	DiscordRPC.clear(true) # it takes a bit for it to actually stop showing
+	pass
+	#if !discord_exists: return
+	#initalized = false
+	#DiscordRPC.clear(true) # it takes a bit for it to actually stop showing
 
 func update(update_id:bool = false, disable:bool = false) -> void:
-	if !discord_exists:
-		return
 	if disable:
 		print('Turning off RPC')
-		clear()
-		DiscordRPC.refresh()
-		DiscordRPC.run_callbacks()
+		client.clear_rich_presence()
+		initalized = false
 		return
-	elif !disable and !initalized:
-		init_discord()
-
-	if !initalized: return
-	print('Updating Discord')
 
 	if update_id:
-		clear()
-		DiscordRPC.app_id = INFO[int(Prefs.daniel)].id
-		DiscordRPC.start_timestamp = int(Time.get_unix_time_from_system())
-	DiscordRPC.large_image = INFO[int(Prefs.daniel)].l_img
-	DiscordRPC.large_image_text = INFO[int(Prefs.daniel)].l_txt
+		if !initalized: return init_discord()
+		current_data = INFO[int(Prefs.daniel)]
 
-	change_presence(last_presence[0], last_presence[1])
+	client.set_application_id(current_data.id)
 
-	DiscordRPC.run_callbacks()
-	print('Updated')
+	var activity := DiscordActivity.new()
+	activity.set_type(DiscordActivityTypes.PLAYING)
+	activity.set_details(last_presence[0])
+	activity.set_state(last_presence[1])
+
+	var timestamps := DiscordActivityTimestamps.new() # resets every change, mmm
+	timestamps.start()
+	activity.set_timestamps(timestamps)
+	assets.set_large_image(current_data.l_img)
+	assets.set_large_text(current_data.l_txt)
+	activity.set_assets(assets)
+
+	client.update_rich_presence(activity, _on_presence_update)
+	_last_activity = activity
+	print('Updated RPC')
 
 func _process(_delta):
-	if !can_rpc: return
-	DiscordRPC.run_callbacks()
+	Discord.run_callbacks()
 
 func change_presence(main:String = 'Nutthin', sub:String = 'Check it') -> void:
-	if !discord_exists: return
 	last_presence = [main, sub]
-	DiscordRPC.details = 'I LOVE DANIEL' if Prefs.daniel else main
-	DiscordRPC.state = 'I LOVE DANIEL' if Prefs.daniel else sub
-	if can_rpc: DiscordRPC.refresh()
+	if !can_rpc: return
+
+	_last_activity.set_details(main)
+	_last_activity.set_state(sub)
+	#var timestamps := DiscordActivityTimestamps.new()
+	#timestamps.set_start(global_time)
+	#_last_activity.set_timestamps(timestamps)
+	client.update_rich_presence(_last_activity, _on_presence_update)
+	#DiscordRPC.details = 'I LOVE DANIEL' if Prefs.daniel else main
+	#DiscordRPC.state = 'I LOVE DANIEL' if Prefs.daniel else sub
+	#if can_rpc: DiscordRPC.refresh()
+
+func update_timestamp(decrease:bool = false, time:int = 0) -> void:
+	var timestamps := DiscordActivityTimestamps.new()
+	timestamps.start()
+	if decrease:
+		timestamps.set_end(time)
+	else:
+		timestamps.set_start(time)
+	_last_activity.set_timestamps(timestamps)
+	client.update_rich_presence(_last_activity, _on_presence_update)

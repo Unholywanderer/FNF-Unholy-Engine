@@ -1,7 +1,7 @@
 extends Node
 
 const ALERT = preload('res://game/objects/ui/alert_window.tscn')
-enum {ERROR, WARN, CHECK}
+enum {CHECK, ERROR, WARN, INFO}
 
 var all_alerts:Dictionary[String, AlertWindow] = {}
 
@@ -10,7 +10,7 @@ var alert_count:int:
 
 func make_alert(id:String = '', type:int = CHECK) -> AlertWindow:
 	if all_alerts.has(id):
-		var old_alert = all_alerts[id]
+		var old_alert:AlertWindow = all_alerts[id]
 		if !old_alert or !is_instance_valid(old_alert):
 			all_alerts.erase(id)
 		else:
@@ -18,21 +18,18 @@ func make_alert(id:String = '', type:int = CHECK) -> AlertWindow:
 			return old_alert
 
 	var new_alert:AlertWindow = ALERT.instantiate()
-	var type_str:String = 'ERROR'
+	var type_str:String = 'CHECK'
 	match type:
 		WARN: type_str = 'WARN'
-		CHECK: type_str = 'CHECK'
+		ERROR: type_str = 'ERROR'
 
-	new_alert.ALERT_TYPE = type_str
-	new_alert.id = alert_count
+	new_alert.alert_type = type_str
 	DebugInfo.add_child(new_alert)
+	new_alert.id = alert_count
 	new_alert.text = 'N/A' if id.is_empty() else id
 	new_alert.name = id
 
-	print('added alert '+ id)
-
 	all_alerts[id] = new_alert
-	print(all_alerts)
 	return new_alert
 
 func remove(id:String) -> void:

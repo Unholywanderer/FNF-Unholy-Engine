@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://bnbyg4k6s8t8o"]
+
+[ext_resource type="Script" uid="uid://bvilyaq0lvyhe" path="res://game/scenes/stages/nothing.gd" id="1_n3xsf"]
+[ext_resource type="Script" uid="uid://cpk88phsyg88s" path="res://game/objects/ScrollSprite.gd" id="2_n3xsf"]
+[ext_resource type="Texture2D" uid="uid://csau41vb74f37" path="res://assets/images/logos/nuts.png" id="3_x10e5"]
+
+[node name="Nothing" type="Node2D" unique_id=36806326]
+script = ExtResource("1_n3xsf")
+default_zoom = 0.6
+bf_pos = Vector2(920, 100)
+dad_pos = Vector2(-50, 100)
+metadata/_custom_type_script = "uid://brc0vwfyspbi4"
+
+[node name="BG" type="Node2D" parent="." unique_id=799349905]
+script = ExtResource("2_n3xsf")
+scroll_factor = Vector2(0, 0)
+metadata/_custom_type_script = "uid://cpk88phsyg88s"
+
+[node name="Color" type="ColorRect" parent="BG" unique_id=379026663]
+offset_left = -1244.0
+offset_top = -727.0
+offset_right = 2669.0
+offset_bottom = 1466.0
+
+[node name="Logo" type="Node2D" parent="." unique_id=1013771572]
+script = ExtResource("2_n3xsf")
+scroll_factor = Vector2(0.1, 0.1)
+metadata/_custom_type_script = "uid://cpk88phsyg88s"
+
+[node name="Sprite" type="Sprite2D" parent="Logo" unique_id=1735853024]
+texture_filter = 1
+position = Vector2(640, 360)
+scale = Vector2(2, 2)
+texture = ExtResource("3_x10e5")

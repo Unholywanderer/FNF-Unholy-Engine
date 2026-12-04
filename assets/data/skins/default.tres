@@ -1,24 +1,12 @@
-[gd_resource type="Resource" script_class="SkinBase" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="SkinData" format=3 uid="uid://b1636m1g74xfv"]
 
-[ext_resource type="Texture2D" path="res://assets/images/ui/skins/default/nums.png" id="1_lpaih"]
-[ext_resource type="Texture2D" path="res://assets/images/ui/skins/default/ratings.png" id="2_c08a1"]
-[ext_resource type="Script" path="res://game/resources/SkinBase.gd" id="3_52ghp"]
-[ext_resource type="SpriteFrames" path="res://assets/images/ui/skins/default/strums.res" id="4_kv7a5"]
-[ext_resource type="Texture2D" path="res://assets/images/ui/skins/default/timings.png" id="5_6i6kl"]
+[ext_resource type="Texture2D" uid="uid://b675k06wkejhm" path="res://assets/images/skins/default/nums.png" id="1_lpaih"]
+[ext_resource type="Texture2D" uid="uid://babsacl1a3cqw" path="res://assets/images/skins/default/ratings.png" id="2_c08a1"]
+[ext_resource type="Script" uid="uid://c7sqgokd3g2au" path="res://game/resources/skins/SkinData.gd" id="3_6fsaj"]
+[ext_resource type="Texture2D" uid="uid://bhsvmlee2llor" path="res://assets/images/skins/default/timings.png" id="5_6i6kl"]
 
 [resource]
-script = ExtResource("3_52ghp")
-cur_skin = "default"
-strum_skin = ExtResource("4_kv7a5")
+script = ExtResource("3_6fsaj")
 rating_skin = ExtResource("2_c08a1")
 num_skin = ExtResource("1_lpaih")
 timing_skin = ExtResource("5_6i6kl")
-strum_scale = Vector2(0.7, 0.7)
-note_scale = Vector2(0.7, 0.7)
-rating_scale = Vector2(0.7, 0.7)
-num_scale = Vector2(0.5, 0.5)
-time_scale = Vector2(0.7, 0.7)
-mark_scale = Vector2(0.4, 0.4)
-has_countdown = true
-countdown_scale = Vector2(1, 1)
-antialiased = true

@@ -7,6 +7,7 @@ signal song_start # technically countdown tick 4 is song start but why would you
 @onready var score_txt:Label = $Score_Txt
 
 @onready var time_circ:Control = $TimeCirc
+@onready var rate_txt:Label = $TimeCirc/RateBG/Label
 
 @onready var health_bar:HealthBar = $HealthBar
 @onready var icon_p1:Icon = $HealthBar/IconP1
@@ -15,27 +16,21 @@ signal song_start # technically countdown tick 4 is song start but why would you
 @onready var mark_bg:Sprite2D = $HealthBar/MarkBG
 @onready var back:Node2D = $Back
 
-@onready var strum_groups:Dictionary = {
+@onready var strum_groups:Dictionary[String, Strumline] = {
 	'player': $Strum_Group/Player,
 	'opponent': $Strum_Group/Opponent
 }
 
-@onready var player_strums:Array = strum_groups.player.get_strums()
-@onready var opponent_strums:Array = strum_groups.opponent.get_strums()
-var gf_strums:Array
+@onready var player_strums:Array[Strum] = strum_groups.player.strums
+@onready var opponent_strums:Array[Strum] = strum_groups.opponent.strums
 var strums:Array[Strum] = []
-var chart_notes = []
 
-var SKIN:SkinInfo = SkinInfo.new()
+var SKIN:SkinLoader = SkinLoader.new()
 var cur_skin:String = 'default':
 	set(new_style):
 		if new_style != cur_skin:
 			cur_skin = new_style
 			change_skin(new_style)
-
-var finished_countdown:bool = false
-var countdown_spr:PackedStringArray = ['ready', 'set', 'go']
-var sounds:PackedStringArray = ['intro3', 'intro2', 'intro1', 'introGo']
 
 var total_hit:float = 0.0
 var note_percent:float = 0.0
@@ -50,16 +45,14 @@ var zoom:float = 1.0:
 		scale = Vector2(zoom, zoom)
 
 func _ready():
-	strums.append_array(opponent_strums)
-	strums.append_array(player_strums)
-
-	if Prefs.quants:
-		for i:Strum in strums: i.toggle_rgb(true)
+	strums = opponent_strums + player_strums
+	#if Prefs.quants:
+	#	for i:Strum in strums: i.toggle_rgb(true)
 
 	var downscroll:bool = Prefs.scroll_type == 'down'
 
-	var player:Strum_Line = get_group('player')
-	var opponent:Strum_Line = get_group('opponent')
+	var player:Strumline = get_group('player')
+	var opponent:Strumline = get_group('opponent')
 	# i am stupid they are a group i dont have to set the strums position manually just the group y pos
 	player.position.y = 560 if downscroll else 55
 	opponent.position.y = 560 if downscroll else 55
@@ -91,14 +84,23 @@ func _ready():
 				strums[i].scroll = scr[(0 if i > 3 else 1)]
 
 		'split':
-			health_bar.scale.x = 0.8
+			#health_bar.scale.x = 0.8
 			for i in strums.size():
 				if (strums[i].dir > 1 and i > 3) or (i <= 3 and strums[i].dir < 2):
 					strums[i].scroll = -strums[i].scroll
 					strums[i].position.y = 560
+		'one_line':
+			can_center = false
+			opponent.hide()
+
+			player.position = Vector2(Game.screen[0] - 60, 200)
+			get_parent().spawn_time *= 10
+			for i in player.get_strums():
+				i.position = Vector2.ZERO #Vector2(0, 110 * i.dir)
+				i.scroll = 180
 
 	if can_center:
-		#time_bar.position.x = 214
+		time_circ.position.x = 215
 		player.position.x = (Game.screen[0] / 2) - 180
 		if Prefs.scroll_type == 'middle':
 			player.position.y = (Game.screen[1] / 2) - 55
@@ -120,24 +122,23 @@ func _ready():
 	if downscroll:
 		score_txt.position.y = 130
 
-	mark.texture = load('res://assets/images/ui/skins/'+ cur_skin +'/auto.png')
+	mark.texture = SKIN.mark_skin
 	mark.scale = SKIN.mark_scale
 	mark_bg.scale = mark.scale
 	$TimeCirc/Song.text = JsonHandler.SONG.get('song', 'Oops!')
 
 	update_score_txt()
 
-var hp:float = 50.0:
-	set(val): hp = clampf(val, 0, 100)
-
-func _process(delta):
-	if finished_countdown:
+var update_time:bool = false
+func _process(delta:float):
+	if update_time:
 		var time:float = Conductor.song_pos
 		var leng:float = Conductor.song_length
 		time_circ.value = Util.get_percent(time, leng)
 		$TimeCirc/Pos.text = Util.to_time(floor(time)) +' / '+ Util.to_time(leng)
 
-	health_bar.value = lerpf(hp, health_bar.value, exp(-delta * 8))
+	rate_txt.text = str(Conductor.rate).pad_decimals(2) +'x'
+	health_bar.value = lerpf(get_parent().health, health_bar.value, exp(-delta * 8))
 
 	mark.scale = lerp(SKIN.mark_scale, mark.scale, exp(-delta * 10))
 	mark_bg.visible = mark.visible
@@ -146,34 +147,22 @@ func _process(delta):
 	offset.x = (scale.x - 1.0) * -(Game.screen[0] * 0.5)
 	offset.y = (scale.y - 1.0) * -(Game.screen[1] * 0.5)
 	await RenderingServer.frame_pre_draw
-	mark.position.x = max(613, (icon_p1.position.x) + 100)
+	mark.position.x = max(613, ((icon_p1 if !health_bar.flipped else icon_p2).position.x) + 100)
 
 func update_score_txt() -> void:
-	var data:Array = [roundi(Game.scene.get('score')), get_acc(), Game.scene.get('misses')]
+	var data:Array = [roundi(get_parent().get('score')), get_acc(), get_parent().get('misses')]
 	var format:String = 'Score: %s / Accuracy: [%s] \\ Misses: %s'
-	if data[2] == 0:
+	if data[2] == 0: # no misses
 		data = [data[0], data[1]]
 		format = 'Score: %s | Accuracy: [%s]'
 	score_txt.text = format % data
 
 func get_acc() -> String:
-	var new_acc = clampf(note_percent / total_hit, 0, 1)
+	var new_acc:float = clampf(note_percent / total_hit, 0, 1)
 	if is_nan(new_acc): return '?'
 	accuracy = Util.round_d(new_acc * 100, 2)
-	grade = get_grade(accuracy)
+	grade = Util.get_grade(accuracy)
 	return str(accuracy).pad_decimals(2) +'% - '+ grade
-
-func get_grade(acc:float) -> String:
-	if acc >= 100.0: return 'S+' # accuracy should technically never get above 100% but lol
-	if acc >= 99.0 : return 'SA' # sexual assault
-	if acc >= 90.0 : return 'A'
-	if acc >= 85.0 : return 'AB'
-	if acc >= 80.0 : return 'B'
-	if acc >= 75.0 : return 'BC'
-	if acc >= 70.0 : return 'C'
-	if acc >= 60.0 : return 'CD'
-	if acc >= 50.0 : return 'D'
-	return 'F'
 
 func get_fc() -> String:
 	if hit_count['miss'] == 0: # dumb
@@ -197,22 +186,24 @@ func reset_stats() -> void:
 
 	update_score_txt()
 
-func add_group(group_name:String, singer:Character = null): # add a strum group to the ui
-	var new_group = load('res://game/objects/ui/strum_line.tscn').instantiate()
+func add_group(group_name:String, singer:Character = null) -> Strumline: # add a strum group to the ui
+	var new_group:Strumline = load('res://game/objects/ui/strumline.tscn').instantiate()
 	if singer: new_group.singer = singer
 	strum_groups[group_name.to_lower().strip_edges()] = new_group
 	$Strum_Group.add_child(new_group)
 	return new_group
 
-func get_group(group_name:String): # get an existing strum group
-	var grp:String = group_name.to_lower().strip_edges()
-	return strum_groups.get(grp)
+# get an existing strum group
+func get_group(group_name:String) -> Strumline:
+	var group = strum_groups.get(group_name.to_lower().strip_edges())
+	if group == null:
+		print('no group named '+ group_name)
+		group = strum_groups.player
+	return group
 
 func add_to_strum_group(item:Variant, group:String = 'player') -> void:
-	if item == null: return
-	var group_to_add = get_group(group)
-	if group_to_add == null: group_to_add = get_group('player')
-	group_to_add.add_child(item)
+	if !is_instance_valid(item): return
+	get_group(group).add_child(item)
 
 func add_behind(item) -> void:
 	back.add_child(item)
@@ -220,18 +211,17 @@ func add_behind(item) -> void:
 	#move_child(item, 0) #layering would get fucked
 
 func change_skin(new_skin:String = 'default') -> void: # change style of whole hud, instead of one by one
-	#cur_skin = new_skin
 	SKIN.load_skin(new_skin)
 
 	for i in strum_groups.keys():
-		strum_groups[i].set_all_skins(new_skin)
-	#for strum in strums: strum.load_skin(new_skin)
-	for note in Game.scene.notes:
-		note.load_skin(new_skin)
+		strum_groups[i].skin = SKIN.default_strum_skin
 
-	mark.texture = load('res://assets/images/ui/skins/'+ cur_skin +'/auto.png')
+	for note:Note in Game.scene.notes:
+		note.load_skin(SKIN.default_strum_skin)
+
+	mark.texture = SKIN.mark_skin
 	mark.texture_filter = Util.get_alias(SKIN.antialiased)
-	mark_scale = (SKIN.strum_scale if SKIN.strum_scale.x <= 0.7 else SKIN.strum_scale / 1.5)
+	mark_scale = SKIN.mark_scale
 	mark.scale = mark_scale
 
 func toggle_objects(vis:bool = true, tween:bool = false, twn_len:float = 0.5) -> void:
@@ -239,9 +229,14 @@ func toggle_objects(vis:bool = true, tween:bool = false, twn_len:float = 0.5) ->
 		if tween: Util.quick_tween(i, 'modulate:a', 1 if vis else 0, twn_len)
 		else: i.visible = vis
 
+@onready var countdown_timer:Timer = $CountdownTimer
+var countdown_spr:Array[String] = ['', 'ready', 'set', 'go']
+var countdown_snd:Array[String] = ['intro3', 'intro2', 'intro1', 'introGo']
+
+var finished_countdown:bool = false
 var skip_countdown:bool = false
 var pause_countdown:bool = false
-var count_down:Timer
+
 var times_looped:int = -1
 
 func start_countdown(from_beginning:bool = false) -> void:
@@ -250,52 +245,47 @@ func start_countdown(from_beginning:bool = false) -> void:
 		finished_countdown = false
 		Conductor.paused = false
 		Conductor.song_pos = -(Conductor.crochet * 5.0)
-		count_down = Timer.new() # get_tree.create_timer starts automatically and isn't reusable
-		add_child(count_down)
 
 	if pause_countdown or skip_countdown:
 		Conductor.paused = pause_countdown or !skip_countdown
 		if skip_countdown: Conductor.song_pos = 0
 		return stop_countdown()
 
-	var spr_path:String = 'res://assets/images/ui/skins/'+ cur_skin +'/'
-	var tick_time:float = (Conductor.crochet / 1000.0) / Conductor.playback_rate
+	times_looped = -1
+	var spr_path:String = 'res://assets/images/skins/'+ cur_skin +'/'
+	var tick_time:float = (Conductor.crochet / 1000.0) / Conductor.rate
 
-	count_down.start(tick_time)
-	count_down.timeout.connect(func():
-		await RenderingServer.frame_post_draw
+	countdown_timer.start(tick_time)
+	countdown_timer.timeout.connect(func():
+		await RenderingServer.frame_post_draw # this is to make sure the icons bop properly
 		times_looped += 1
 		countdown_tick.emit(times_looped)
-		if times_looped < 4:
-			if times_looped > 0:
-				var spr:Sprite2D = Sprite2D.new()
-				spr.texture = load(spr_path + countdown_spr[times_looped - 1] +'.png')
-				add_child(spr)
-				spr.scale = SKIN.countdown_scale
-				spr.texture_filter = Util.get_alias(SKIN.antialiased)
-				Util.center_obj(spr)
-				if times_looped < 3:
-					Util.quick_tween(spr, 'modulate:a', 0, tick_time).finished.connect(spr.queue_free)
-				else:
-					spr.scale += (Vector2(0.4, 0.4) * SKIN.countdown_scale)
-					Util.quick_tween(spr, 'scale', SKIN.countdown_scale, tick_time, 'back', 'in')
-
-					Util.quick_tween(spr, 'modulate:a', 0, tick_time * 0.5).set_delay(tick_time).finished.connect(spr.queue_free)
-					Util.quick_tween(spr, 'scale', Vector2.ZERO, tick_time * 0.5).set_delay(tick_time)
-					Util.quick_tween(spr, 'rotation_degrees', 360, tick_time * 2).set_delay(tick_time)
-			Audio.play_sound(sounds[times_looped], 1, true)
-		else:
-
-			#spr.queue_free()
+		if times_looped >= 4:
 			stop_countdown()
 			song_start.emit()
+			return
+
+		Audio.play_sound(countdown_snd[times_looped], 1, true)
+		if !countdown_spr[times_looped].is_empty():
+			var spr:Sprite2D = Sprite2D.new()
+			spr.texture = load(spr_path + countdown_spr[times_looped] +'.png')
+			add_child(spr)
+			spr.scale = SKIN.countdown_scale
+			spr.texture_filter = Util.get_alias(SKIN.antialiased)
+			Util.center_obj(spr)
+			if times_looped < 3:
+				Util.quick_tween(spr, 'modulate:a', 0, tick_time).finished.connect(spr.queue_free)
+			else:
+				spr.scale *= Vector2(1.4, 1.4)
+				Util.quick_tween(spr, 'scale', SKIN.countdown_scale, tick_time, 'back', 'in')
+
+				Util.quick_tween(spr, 'modulate:a', 0, tick_time * 0.5).set_delay(tick_time).finished.connect(spr.queue_free)
+				Util.quick_tween(spr, 'scale', Vector2.ZERO, tick_time * 0.5).set_delay(tick_time)
+				Util.quick_tween(spr, 'rotation_degrees', 360, tick_time * 2).set_delay(tick_time)
 	)
 
 func stop_countdown() -> void:
 	pause_countdown = false
 	skip_countdown = false
 	finished_countdown = true
-	times_looped = -1
-	if count_down:
-		remove_child(count_down)
-		count_down.queue_free()
+	countdown_timer.stop()

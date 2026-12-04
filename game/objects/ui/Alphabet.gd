@@ -32,9 +32,7 @@ var y_diff:int = 65
 @export var text:String = '':
 	set(new_txt):
 		while all_letters.size() > 0:
-			all_letters[0].queue_free()
-			remove_child(all_letters[0])
-			all_letters.remove_at(0)
+			all_letters.pop_front().queue_free()
 		text = new_txt.replace("\\n", "\n")
 		if bold: text = text.to_lower() #picky lil bitch
 		make_text(text)
@@ -55,10 +53,10 @@ func _init(init_text:String = '', is_bold:bool = true):
 
 func make_text(tx:String) -> void:
 	all_letters.clear()
-	var letters_made:Array[Letter] = []
-
 	var sheet:SpriteFrames = load('res://assets/images/ui/alphabet/%s.res' % ['bold' if bold else 'normal'])
 
+	var letters_made:Array[Letter] = []
+	var invalid_letters:Array[String] = []
 	var offsets = Vector2.ZERO
 	width = 0
 	height = 0
@@ -79,47 +77,50 @@ func make_text(tx:String) -> void:
 		var anim:String = get_anim(i)
 		var letter = Letter.new(offsets, i, cur_loop, rows)
 		if anim != '' and is_instance_valid(sheet):
-			var e := sheet.get_frame_texture(anim, 0)
-			var let:String = anim if e != null else "question"
+			if !sheet.has_animation(anim):
+				invalid_letters.append(anim)
+				anim = 'question'
 
 			letter.character = anim # just in case
 			letter.sprite_frames = sheet
 			letter.centered = false
-			letter.play(let)
+			letter.play(anim)
 			letter.offset = offset_letter(i) #Vector2.ZERO #true_offsets
 			if !bold:
-				letter.offset.y += 0 - letter._height
-			offsets.x += letter._width
+				letter.offset.y += 0 - letter.height
+			offsets.x += letter.width
 
 		letters_made.append(letter)
 		cur_loop += 1
 
 	for i in letters_made:
-		if i.character != '': width += i._width
+		if i.character != '': width += i.width
 		add_child(i)
 		all_letters.append(i)
-	height = letters_made.back()._height
+	height = letters_made.back().height
 	size = Vector2(width, height)
-	letters_made.clear()
 	color = Color.BLACK if !bold else Color.WHITE
 
-func _process(delta):
-	if is_menu:
-		var remap_y:float = remap(target_y, 0, 1, 0, 1.1)
-		#var x_pos:float = Game.screen[0] / 2.0 - width / 2.0
-		#Vector2(((target_y * 35 * (remap_y * 5)) * scroll_dir) + 100,\
-		var would_be = Vector2(
-			((target_y * spacing.x * scroll_dir) + screen_offset),
-			(remap_y * spacing.y) + (Game.screen[0] * 0.28)
-		)
-		if alignment == CENTER:
-			would_be.x -= (width / 2.0)
+	if !invalid_letters.is_empty():
+		print_debug('Missing characters in (%s): %s' % [tx, invalid_letters])
 
-		var scroll:Vector2 = Vector2(
-			lock.x if lock.x != INF else lerpf(position.x, would_be.x, (delta / 0.16)),
-			lock.y if lock.y != INF else lerpf(position.y, would_be.y, (delta / 0.16))
-		)
-		position = scroll
+func _process(delta:float):
+	if !is_menu: return
+	var remap_y:float = remap(target_y, 0, 1, 0, 1.1)
+	#var x_pos:float = Game.screen[0] / 2.0 - width / 2.0
+	#Vector2(((target_y * 35 * (remap_y * 5)) * scroll_dir) + 100,\
+	var would_be = Vector2(
+		((target_y * spacing.x * scroll_dir) + screen_offset),
+		(remap_y * spacing.y) + (Game.screen[0] * 0.28)
+	)
+	if alignment == CENTER:
+		would_be.x -= (width / 2.0)
+
+	var scroll:Vector2 = Vector2(
+		lock.x if lock.x != INF else lerpf(position.x, would_be.x, (delta / 0.16)),
+		lock.y if lock.y != INF else lerpf(position.y, would_be.y, (delta / 0.16))
+	)
+	position = scroll
 
 func snap() -> void:
 	if !is_menu: return
@@ -168,6 +169,7 @@ func offset_letter(item) -> Vector2:
 		':': return Vector2(0, 7)
 		"'": return Vector2(0, -5)
 		",": return Vector2(0, 10)
+		".": return Vector2(0, 10)
 		_  : return Vector2.ZERO
 
 class Letter extends AnimatedSprite2D:
@@ -180,13 +182,9 @@ class Letter extends AnimatedSprite2D:
 	var id:int = 0
 	var row:int = 0
 
-	var cool_offset:Vector2 = Vector2.ZERO
-	var align_offset:Vector2 = Vector2.ZERO
-
-	var _width:float = 0.0:
+	var width:float:
 		get: return get_dimension(false)
-	@warning_ignore("unused_private_class_variable")
-	var _height:float = 0.0:
+	var height:float:
 		get: return get_dimension(true)
 
 	func _init(pos:Vector2, _char:String, _id:int, _row:int):
@@ -195,7 +193,7 @@ class Letter extends AnimatedSprite2D:
 
 	func get_dimension(other:bool = false) -> float:
 		var to_return:float = 65.0 if other else 47.0
-		if sprite_frames != null and sprite_frames.has_animation(character):
+		if sprite_frames and sprite_frames.has_animation(character):
 			if other: to_return = sprite_frames.get_frame_texture(character, 0).get_height()
 			else: to_return = sprite_frames.get_frame_texture(character, 0).get_width()
 		return to_return

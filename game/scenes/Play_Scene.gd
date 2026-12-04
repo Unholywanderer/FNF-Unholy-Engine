@@ -4,7 +4,7 @@ class_name PlayScene extends Node2D
 @onready var ui:CanvasLayer = $UI
 @onready var other:CanvasLayer = $OtherUI # like psych cam other, above ui, and unaffected by ui zoom
 
-@onready var Judge:Rating = Rating.new()
+@onready var judge:Rating = Rating.new()
 
 var SONG:Dictionary
 
@@ -23,7 +23,7 @@ var cur_skin:String = 'default': # yes
 var cur_speed:float = 1.0:
 	set(new_speed):
 		cur_speed = new_speed
-		for note in notes: note.speed = cur_speed
+		for note:Note in notes: note.speed = cur_speed
 
 var cur_stage:String = 'stage'
 var stage:StageBase
@@ -31,23 +31,23 @@ var stage:StageBase
 var zoom_beat:int = 4
 var zoom_add:Dictionary = {ui = 0.04, game = 0.045}
 
-var chart_notes:Array = []
+var chart_notes:Array[NoteData] = []
 var notes:Array[Note] = []
 var events:Array[EventData] = []
-var start_time:float = 0 # when the first note is actually loaded
 var spawn_time:int = 2000
 
 var boyfriend:Character
 var dad:Character
 var gf:Character
 var characters:Array[Character] = []
-var speaker
+var speaker:Node2D
 
 var should_save:bool = !Prefs.auto_play
+var lock_cam:bool = false
 var can_pause:bool = true
 var lerp_zoom:bool = true
 var can_end:bool = true
-@onready var auto_play:bool:
+@onready var auto_play:bool = false:
 	set(auto):
 		if auto: should_save = false
 		auto_play = auto
@@ -59,17 +59,18 @@ var score:float = 0
 var combo:int = 0
 var misses:int = 0
 var max_combo:int = -1
+var health:float = 50.0:
+	set(val): health = clampf(val, 0, 100)
 
 func _ready():
 	var spl_path = 'res://assets/images/ui/notesplashes/'+ Prefs.splash_sprite.to_upper() +'.res'
 	if Prefs.daniel: spl_path = 'res://assets/images/ui/notesplashes/FOREVER.res'
-	Game.persist.note_splash = load(spl_path)
-	Game.persist.note_skin = SkinInfo.new()
+	Game.note_splash = load(spl_path)
 
 	auto_play = Prefs.auto_play # there is a reason
-	if Game.persist.song_list.size() > 0:
+	if !Game.song_list.is_empty():
 		story_mode = true
-		playlist = Game.persist.song_list
+		playlist = Game.song_list
 
 	if !LuaHandler.active_lua.is_empty():
 		LuaHandler.remove_all()
@@ -80,11 +81,10 @@ func _ready():
 	SONG = JsonHandler.SONG
 
 	if Prefs.daniel and !SONG.player1.contains('bf-girl'):
-		var try = SONG.player1.replace('bf', 'bf-girl')
-		var it_exists = ResourceLoader.exists('res://assets/data/characters/'+ try +'.json')
+		var try:String = SONG.player1.replace('bf', 'bf-girl')
+		var it_exists:bool = ResourceLoader.exists('res://assets/data/characters/'+ try +'.json')
 		SONG.player1 = try if it_exists else 'bf-girl'
 
-	#if JsonHandler.parse_type == 'legacy':
 	Conductor.add_bpm_changes(SONG)
 	Conductor.load_song(SONG.song)
 	Conductor.bpm = SONG.bpm
@@ -92,9 +92,9 @@ func _ready():
 	Conductor.paused = false
 	Conductor.connect_signals()
 	cur_speed = SONG.speed
-	if Prefs.scroll_speed > 0: cur_speed = Prefs.scroll_speed
+	if Prefs.scroll_speed != 0: cur_speed = Prefs.scroll_speed
 
-	cur_stage = SONG.get('stage', 'stage').to_lower().replace(' ', '-')
+	cur_stage = SONG.get('stage', 'stage').to_lower()#.replace(' ', '-')
 	if !ResourceLoader.exists('res://game/scenes/stages/'+ cur_stage +'.tscn'):
 		cur_stage = 'stage'
 
@@ -125,8 +125,7 @@ func _ready():
 		speaker.use_parent_material = true
 
 		if _data.has('addons'):
-			for i in _data.addons:
-				# [sprite_name, [offset_x, offset_y], scale, flip_x, layer]
+			for i:Array in _data.addons: # [sprite_name, [offset_x, offset_y], scale, flip_x, layer]
 				var new := Speaker.Addon.new(i[0], i[1])
 
 				new.scale = Vector2(i[2], i[2])
@@ -137,17 +136,17 @@ func _ready():
 					match i[4].to_lower():
 						'back': new.reparent(speaker)
 						'front': new.show_behind_parent = false
-						#_: gf.add_child(new)
 				speaker.addons.append(new)
 
+	gf.visible = stage.show_gf
 	if gf.cur_char.to_lower().ends_with('-speaker') and cur_stage.contains('tank'):
 		stage.init_tankmen()
 
 	dad = Character.new(stage.dad_pos, SONG.player2)
 	add.call(dad)
-	if dad.cur_char == gf.cur_char and dad.cur_char.contains('gf'): #and SONG.song == 'Tutorial':
+	if dad.cur_char == gf.cur_char and dad.cur_char.contains('gf'):
 		dad.position = gf.position
-		dad.focus_offsets.x -= dad.width / 4
+		dad.focus_offsets = gf.focus_offsets
 		gf.visible = false
 		if speaker:
 			speaker.reparent(dad)
@@ -167,28 +166,27 @@ func _ready():
 	if cur_stage.begins_with('school'):
 		cur_skin = 'pixel'
 
-	Judge.skin = ui.SKIN
+	judge.skin = ui.SKIN
 	if Prefs.rating_cam == 'game':
-		Judge.rating_pos = boyfriend.get_cam_pos() - Vector2(120, 50)
-		Judge.combo_pos = boyfriend.get_cam_pos() - Vector2(260, -60)
+		judge.rating_pos = boyfriend.get_cam_pos() - Vector2(120, 50)
+		judge.combo_pos = boyfriend.get_cam_pos() - Vector2(260, -60)
 	elif Prefs.rating_cam == 'hud':
-		Judge.rating_pos = Vector2(580, 300)
-		Judge.combo_pos = Vector2(420, 420)
+		judge.rating_pos = Vector2(580, 300)
+		judge.combo_pos = Vector2(420, 420)
 
-	Discord.change_presence('Starting '+ SONG.song.capitalize())
+	DiscordRPC.change_presence('Starting '+ SONG.song.capitalize())
 
 	if JsonHandler.chart_notes.is_empty():
 		JsonHandler.generate_chart(SONG)
 
 	chart_notes = JsonHandler.chart_notes.duplicate(true)
 	events = JsonHandler.song_events.duplicate(true)
+
 	for i in events:
 		if i.event != 'Change Character': continue
 		var peep = char_from_string(str(i.values[0]))
 		peep.cache_char(i.values[1])
 
-	print(SONG.song +' '+ JsonHandler.cur_diff.to_upper())
-	print('TOTAL EVENTS: '+ str(events.size()))
 	for i in [self, stage]:
 		ui.countdown_start.connect(Callable(i, 'countdown_start'))
 		ui.countdown_tick.connect(Callable(i, 'countdown_tick'))
@@ -199,8 +197,8 @@ func _ready():
 	var to_check:PackedStringArray = ['data/scripts', 'songs/'+ JsonHandler.song_root]
 	for i in to_check.size() * 2:
 		var folder:String = to_check[i % to_check.size()]
-		var prefix:String = 'res://assets/' if i < to_check.size() else Game.exe_path +'mods/'
-		for file in Util.only_get(folder, 'lua', prefix):
+		var root:String = 'res://assets/' if i < to_check.size() else Game.exe_path +'mods/'
+		for file in Util.only_get(folder, 'lua', root):
 			LuaHandler.add_script(folder +'/'+ file)
 
 	if GAME_OVER == null:
@@ -214,6 +212,7 @@ func _ready():
 
 	if JsonHandler.parse_type == 'v_slice': move_cam('dad')
 	section_hit(0) #just for 1st section stuff
+	snap_cam()
 
 var note_count:int = 0
 var section_data:Dictionary = {}
@@ -223,26 +222,24 @@ func _notification(what:int) -> void:
 	if what == NOTIFICATION_PREDELETE and GAME_OVER:
 		GAME_OVER.queue_free()
 
-func _process(delta):
+func _exit_tree() -> void:
+	Constants.set_temp('seen_cutscene', false)
+	Audio.stop_all_sounds()
+
+func _process(delta) -> void:
 	if LuaHandler.call_func('process', [delta]) == LuaHandler.RETURN_TYPE.STOP: return
 
-	if ui.hp <= 0: try_death()
-	if Input.is_action_just_pressed('accept') and can_pause:
+	if health <= 0: return try_death()
+	if can_pause and Input.is_action_just_pressed('accept'):
 		get_tree().paused = true
 		other.add_child(load('res://game/scenes/pause_screen.tscn').instantiate())
 
-	if Prefs.allow_rpc and ui.finished_countdown:
-		Discord.change_presence('Playing '+ SONG.song +' - '+ JsonHandler.cur_diff.to_upper(),\
-		 Util.to_time(Conductor.song_pos) +' / '+ Util.to_time(Conductor.song_length) +' | '+ \
-		  str(Util.get_percent(Conductor.song_pos, Conductor.song_length)) +'% Complete')
-
-	var scale_ratio:float = 5.0 / Conductor.step_crochet * 100.0
-	ui.zoom = lerpf(1.0, ui.zoom, exp(-delta * scale_ratio))
+	var scale_ratio:float = exp(-delta * (5.0 / Conductor.step_crochet * 100.0))
+	ui.zoom = lerpf(1.0, ui.zoom, scale_ratio)
 	if lerp_zoom:
-		cam.zoom.x = lerpf(default_zoom, cam.zoom.x, exp(-delta * scale_ratio))
-		cam.zoom.y = cam.zoom.x
+		cam.zoom = Vector2(default_zoom, default_zoom).lerp(cam.zoom, scale_ratio)
 
-	var fixed_time:float = (spawn_time / cur_speed)
+	var fixed_time:float = (spawn_time / cur_speed) - Prefs.offset
 	while chunk < chart_notes.size() and chart_notes[chunk].strum_time - Conductor.song_pos < fixed_time:
 		if chart_notes[chunk].strum_time - Conductor.song_pos > fixed_time: break # no notes to find, fuck off for now
 		make_note(chart_notes[chunk])
@@ -251,11 +248,12 @@ func _process(delta):
 	if !notes.is_empty():
 		for note:Note in notes:
 			if !note.spawned: continue
-			note.follow_song_pos(ui.player_strums[note.dir] if note.must_press else ui.opponent_strums[note.dir])
-
 			if note.strum_time <= Conductor.song_pos:
 				var del_note:bool = note.strum_time < (Conductor.song_pos - (300.0 / note.speed))
-				if note.must_press:
+				if !note.must_press:
+					if note.should_hit and !note.was_good_hit: opponent_note_hit(note)
+					if note.is_sustain and note.should_die: kill_note(note)
+				else:
 					if note.is_sustain:
 						if note.can_hit and !note.was_good_hit:
 							note.holding = (auto_play and note.should_hit) or Input.is_action_pressed(key_names[note.dir])
@@ -264,25 +262,20 @@ func _process(delta):
 						if !note.holding and !auto_play:
 							if del_note and note.should_hit: note_miss(note)
 
-						if note.strum_time + note.length < (Conductor.song_pos - (300.0 / note.speed)):
-							kill_note(note)
+						if note.should_die: kill_note(note)
 					else:
 						if auto_play and note.should_hit:
 							good_note_hit(note)
-						if del_note and !note.was_good_hit:
+						if note.should_die and !note.was_good_hit:
 							var note_func = note_miss if note.should_hit and !auto_play else kill_note
 							note_func.call(note)
-				else:
-					if !note.was_good_hit:
-						opponent_note_hit(note)
-					if note.is_sustain and note.visual_len <= 0:
-						kill_note(note)
+
+			note.follow_song_pos((ui.player_strums if note.must_press else ui.opponent_strums)[note.dir])
 
 	if !events.is_empty():
 		for event in events:
-			if event.strum_time <= Conductor.song_pos:
-				event_hit(event)
-				events.pop_front()
+			if event.strum_time > Conductor.song_pos: break
+			event_hit(events.pop_front())
 
 	LuaHandler.call_func('post_process', [delta])
 
@@ -296,7 +289,15 @@ func beat_dance(b:int) -> void:
 
 func countdown_start() -> void:
 	LuaHandler.call_func('countdown_start')
-	#if !Game.persist.get('seen_cutscene'):
+	#ui.get_group('player').reparent(self)
+	#ui.get_group('player').position.x += 100
+	#move_child(ui.get_group('player'), boyfriend.get_index())
+
+	#ui.get_group('opponent').reparent(self)
+	#ui.get_group('opponent').position.x -= 100
+	#move_child(ui.get_group('opponent'), dad.get_index())
+	#spawn_time += 2000
+	#if !Constants.get_temp('seen_cutscene'):
 	#	ui.pause_countdown = true
 	#	can_pause = false
 	#	Cutscene.start_dialogue('test')
@@ -305,7 +306,12 @@ func countdown_tick(tick) -> void:
 	beat_dance(tick)
 
 func song_start() -> void:
-	Game.persist.seen_cutscene = true
+	if Prefs.allow_rpc:
+		DiscordRPC.change_presence('Playing '+ SONG.song +' - '+ JsonHandler.cur_diff.to_upper(),
+		'Story Mode' if playlist.size() > 0 else 'Freeplay')
+
+	Constants.set_temp('seen_cutscene', true)
+	ui.update_time = true
 	if ui.time_circ.modulate.a == 0:
 		Util.quick_tween(ui.time_circ, 'modulate:a', 1, 0.3)
 
@@ -318,7 +324,7 @@ func beat_hit(beat:int) -> void:
 		ui.zoom += zoom_add.ui
 		if !_cam_tween:
 			cam.zoom += Vector2(zoom_add.game, zoom_add.game)
-		ui.mark.scale += Vector2(0.1, 0.1)
+		ui.mark.scale *= Vector2(1.2, 1.2)
 
 func step_hit(step) -> void:
 	if LuaHandler.call_func('step_hit', [step]) == LuaHandler.RETURN_TYPE.STOP: return
@@ -330,30 +336,119 @@ func section_hit(section) -> void:
 		section_data = SONG.notes[section]
 
 		var point_at:String = 'boyfriend' if section_data.get_or_add('mustHitSection', true) else 'dad'
-		if section_data.get('gfSection', false):
+		if section_data.get('gfSection'):
 			point_at = 'gf'
 
 		move_cam(point_at)
 
+func rate_changed(rate:float) -> void: pass
+	#ui.call('rate_changed', [rate])
+
+func song_end() -> void:
+	Conductor.paused = true
+	ui.update_time = false
+	stage.song_end()
+	if !can_end: return
+
+	if Game.scoring == null:
+		Game.scoring = ScoreData.new()
+	var scoring:ScoreData = Game.scoring
+	scoring.is_highscore = false
+	scoring.is_valid = should_save
+
+	#TODO: clean this up later and change it, rather sloppy fix
+	if should_save:
+		var save_data:Array = [roundi(score), ui.accuracy, misses, ui.grade, max_combo]
+		var song_name:String = JsonHandler.song_root + JsonHandler.song_variant
+		var saved_score = HighScore.get_score(song_name, JsonHandler.cur_diff)
+
+		if save_data[0] > saved_score:
+			if playlist.is_empty() or song_idx + 1 >= playlist.size():
+				scoring.is_highscore = true
+			HighScore.set_score(song_name, JsonHandler.cur_diff, save_data)
+
+	scoring.add_hits(ui.hit_count)
+	scoring.total_notes += note_count
+	scoring.song_name = SONG.song
+	scoring.score += roundi(score)
+
+	if misses == 0:
+		scoring.max_combo += note_count
+	else:
+		scoring.max_combo = max_combo
+
+	Conductor.reset()
+
+	if playlist.is_empty():
+		Game.song_list = []
+		Game.scoring.difficulty = JsonHandler.cur_diff
+		Game.switch_scene('results_screen')
+	else:
+		var new_song := str(playlist.pop_front())
+		JsonHandler.parse_song(new_song, JsonHandler.cur_diff, JsonHandler.song_variant)
+		SONG = JsonHandler.SONG
+		cur_speed = SONG.speed
+		Constants.set_temp('seen_cutscene', false)
+		Game.song_list = playlist # update the playlist
+		Game.reset_scene()
+		#Conductor.load_song(SONG.song)
+		#ui.time_circ.get_node('Song').text = SONG.song
+		#refresh(true)
+
+func refresh(restart:bool = true) -> void: # start song from beginning with no restarts
+	Conductor.reset_beats()
+	Conductor.bpm = SONG.bpm # reset bpm to init whoops
+	note_count = 0
+	if !notes.is_empty(): kill_all_notes()
+	events.clear()
+
+	for strum in ui.player_strums:
+		strum.play_anim('static')
+
+	boyfriend.dance(true)
+	dad.dance(true)
+
+	chart_notes = JsonHandler.chart_notes.duplicate(true)
+	events = JsonHandler.song_events.duplicate(true)
+
+	chunk = 0
+	if restart:
+		ui.update_time = false
+		#for item in ['combo', 'score', 'misses']: set(item, 0)
+		#ui.reset_stats()
+		DiscordRPC.change_presence('Starting: '+ SONG.song.capitalize())
+		ui.time_circ.get_node('Pos').text = '0:00'
+		ui.time_circ.value = 0
+		Conductor.song_pos = (-Conductor.crochet * 4)
+		ui.start_countdown(true)
+		health = 50
+	else:
+		Conductor.start(0)
+	section_hit(0)
+
 var focus_offset:Vector2 = Vector2.ZERO
 func move_cam(to_char:Variant) -> void:
+	if lock_cam: return
 	var peep:Character
-	var cam_off:Vector2
-	match typeof(to_char):
-		TYPE_STRING, TYPE_INT:
+	match type_string(typeof(to_char)):
+		'String', 'int':
 			peep = char_from_string(str(to_char))
-			match peep:
-				gf: cam_off = stage.gf_cam_offset
-				dad: cam_off = stage.dad_cam_offset
-				_: cam_off = stage.bf_cam_offset
-		_:
-			peep = boyfriend if to_char else dad
-			cam_off = stage.bf_cam_offset if to_char else stage.dad_cam_offset
+		_: peep = boyfriend if to_char else dad
+
 	if speaker and peep != gf and speaker.has_method('look'):
 		speaker.look(peep == boyfriend)
 	var new_pos:Vector2 = peep.get_cam_pos()
-	cam.position = new_pos + cam_off #+ focus_offset
+	cam.position = new_pos + stage.get_cam_offset(peep) #+ focus_offset
 	focus_offset = Vector2.ZERO
+	LuaHandler.call_func('moved_cam', [peep == boyfriend])
+
+func snap_cam(pos:Vector2 = Vector2.INF) -> void:
+	var snap_pos:Vector2 = pos
+	if snap_pos == Vector2.INF: snap_pos = cam.position
+	cam.position_smoothing_enabled = false
+	cam.position = snap_pos
+	await RenderingServer.frame_post_draw
+	cam.position_smoothing_enabled = true
 
 func _unhandled_key_input(event:InputEvent) -> void:
 	if Input.is_key_pressed(KEY_R): try_death()
@@ -361,7 +456,8 @@ func _unhandled_key_input(event:InputEvent) -> void:
 	if event.is_action_pressed("back"): auto_play = !auto_play
 
 	if event.is_action_pressed("debug_1"):
-		await RenderingServer.frame_post_draw
+		Conductor.paused = true
+		await RenderingServer.frame_pre_draw
 		Game.switch_scene('debug/Charting_Scene')
 
 	if auto_play: return
@@ -390,7 +486,7 @@ func key_release(key:int = 0) -> void:
 
 func try_death() -> void:
 	if LuaHandler.call_func('on_death_start') == LuaHandler.RETURN_TYPE.STOP: return
-	Game.persist['deaths'] += 1
+	Game.deaths += 1
 	kill_all_notes()
 	boyfriend.process_mode = Node.PROCESS_MODE_ALWAYS
 	if gf.has_anim('sad'):
@@ -399,89 +495,6 @@ func try_death() -> void:
 	stage.game_over_start()
 	if GAME_OVER.get_parent() == null:
 		add_child(GAME_OVER)
-
-func _exit_tree() -> void:
-	Game.persist.set('seen_cutscene', false)
-	Audio.stop_all_sounds()
-
-func song_end() -> void:
-	stage.song_end()
-	if !can_end:
-		Conductor.paused = true
-		return
-
-	if Game.persist.get('scoring') == null:
-		Game.persist.scoring = ScoreData.new()
-	var scoring:ScoreData = Game.persist.get('scoring')
-	scoring.is_highscore = false
-	scoring.is_valid = should_save
-
-	#TODO: clean this up later and change it, rather sloppy fix
-	if should_save:
-		var save_data = [roundi(score), ui.accuracy, misses, ui.grade, combo]
-		var song_name:String = JsonHandler.song_root + JsonHandler.song_variant
-		var saved_score = HighScore.get_score(song_name, JsonHandler.cur_diff)
-
-		if save_data[0] > saved_score:
-			if playlist.is_empty() or song_idx + 1 >= playlist.size():
-				scoring.is_highscore = true
-			HighScore.set_score(song_name, JsonHandler.cur_diff, save_data)
-
-	scoring.add_hits(ui.hit_count)
-	scoring.total_notes += note_count
-	scoring.song_name = SONG.song
-	scoring.score += roundi(score)
-
-	if misses == 0:
-		scoring.max_combo += note_count
-	else:
-		scoring.max_combo = max_combo
-
-	Conductor.reset()
-
-	if song_idx + 1 >= playlist.size():
-		Game.persist.song_list = []
-		Game.persist.scoring.difficulty = JsonHandler.cur_diff
-		Game.switch_scene('results_screen')
-	else:
-		song_idx += 1
-		JsonHandler.parse_song(playlist[song_idx], JsonHandler.cur_diff, JsonHandler.song_variant)
-		SONG = JsonHandler.SONG
-		cur_speed = SONG.speed
-		Game.persist.set('seen_cutscene', false)
-		Conductor.load_song(SONG.song)
-		ui.time_circ.get_node('Song').text = SONG.song
-		refresh(true)
-
-func refresh(restart:bool = true) -> void: # start song from beginning with no restarts
-	Conductor.reset_beats()
-	Conductor.bpm = SONG.bpm # reset bpm to init whoops
-	note_count = 0
-	if !notes.is_empty(): kill_all_notes()
-	events.clear()
-
-	for strum in ui.player_strums:
-		strum.play_anim('static')
-
-	boyfriend.dance(true)
-	dad.dance(true)
-
-	chart_notes = JsonHandler.chart_notes.duplicate(true)
-	events = JsonHandler.song_events.duplicate(true)
-
-	chunk = 0
-	if restart:
-		#for item in ['combo', 'score', 'misses']: set(item, 0)
-		#ui.reset_stats()
-		Discord.change_presence('Starting: '+ SONG.song.capitalize())
-		ui.time_circ.get_node('Pos').text = '0:00'
-		ui.time_circ.value = 0
-		Conductor.song_pos = (-Conductor.crochet * 4)
-		ui.start_countdown(true)
-		ui.hp = 50
-	else:
-		Conductor.start(0)
-	section_hit(0)
 
 func char_from_string(peep:String) -> Character:
 	match peep.to_lower().strip_edges():
@@ -494,7 +507,16 @@ func event_hit(event:EventData) -> void:
 	var luad = LuaHandler.call_func('event_hit', [event.event, event.values])
 	if luad == LuaHandler.RETURN_TYPE.STOP: return
 	stage.event_hit(event)
-	print(event.event, event.values)
+
+	# all this is just to make the prints prettier and more readable
+	var print_vals:String = (
+		Util.dict_to_str(event.values[0])
+		if event.values[0] is Dictionary else
+		Util.array_to_str(event.values)
+	)
+	print(event.event, ('\n\t┖╴' if !print_vals.is_empty() else ''), print_vals)
+	# its rather impressive
+
 	match event.event:
 		#region PSYCH EVENTS
 		'Hey!':
@@ -520,7 +542,14 @@ func event_hit(event:EventData) -> void:
 				peep.special_anim = true
 		'Change Scroll Speed', "Scroll Speed Change": # [true,2.67,16,"cube","In"],"name":"Scroll Speed Change"
 			if Prefs.scroll_speed != 0: return
-			var data = {'speed': SONG.speed * float(event.values[0]), 'dur': float(event.values[1]), 't': [0, 0]}
+			if event.values[0] is Dictionary and event.values[0].has('VALUE_1'):
+				var temp = event.values[0]
+				event.values = [temp['VALUE_1'], temp['VALUE_2']]
+
+			var data:Dictionary = {
+				'speed': SONG.speed * float(event.values[0]),
+				'dur': float(event.values[1]), 't': [0, 0]
+			}
 			if event.event == 'Scroll Speed Change':
 				data.speed = event.values[1]
 				data.dur = 0
@@ -532,6 +561,7 @@ func event_hit(event:EventData) -> void:
 			else:
 				cur_speed = data.speed
 		'Add Camera Zoom':
+			if JsonHandler.parse_type != 'legacy' or JsonHandler.parse_type != 'psych_v1': return
 			var ev_zoom:Array[String] = [event.values[0], event.values[1]]
 
 			var zoom_game:float = float(ev_zoom[0]) / 2.0 if ev_zoom[0].is_valid_float() else 0.015
@@ -541,37 +571,37 @@ func event_hit(event:EventData) -> void:
 			cam.zoom += Vector2(zoom_game, zoom_game)
 		'Change Character':
 			var peep := char_from_string(str(event.values[0]))
-			if peep == boyfriend:
-				if Prefs.daniel: event.values[1] = event.values[1].replace('bf', 'bf-girl')
-				#if Prefs.femboy: event.values[1] = 'bf-femboy'
+			if peep == boyfriend and Prefs.daniel:
+				event.values[1] = event.values[1].replace('bf', 'bf-girl')
 
-			var new_char = Character.get_closest(event.values[1])
+			var new_char := Character.get_closest(event.values[1])
+			if JsonHandler.parse_char(new_char) == null or new_char == peep.cur_char: return
 
 			var last_anim:String = peep.get_anim()
-			var last_frame:int = peep.frame
-			var last_pos:Vector2
+			var last_frame:int = peep.cur_frame
+			var last_pos:Vector2 = stage.bf_pos
 			match peep:
 				dad: last_pos = stage.dad_pos
 				gf: last_pos = stage.gf_pos
-				_: last_pos = stage.bf_pos
 
-			if JsonHandler.get_character(new_char) and new_char != peep.cur_char:
-				peep.position = last_pos
-				peep.load_char(event.values[1])
-				if peep.speaker_data.is_empty(): pass
+			peep.position = last_pos
+			peep.load_char(new_char)
+			if peep.speaker_data.is_empty(): pass
 
-				if peep.has_anim(last_anim):
-					peep.play_anim(last_anim, true)
-					peep.frame = last_frame
-				if peep == boyfriend:
-					Judge.rating_pos = boyfriend.get_cam_pos() - Vector2(120, 50)
-					Judge.combo_pos = boyfriend.get_cam_pos() - Vector2(260, -60)
-					ui.icon_p1.change_icon(peep.icon, true)
-				if peep == dad: ui.icon_p2.change_icon(peep.icon)
+			if peep.has_anim(last_anim):
+				peep.play_anim(last_anim, true)
+				peep.cur_frame = last_frame
+			if peep == boyfriend:
+				judge.rating_pos = boyfriend.get_cam_pos() - Vector2(120, 50)
+				judge.combo_pos = boyfriend.get_cam_pos() - Vector2(260, -60)
+				ui.icon_p1.change_icon(peep.icon, true)
+			if peep == dad: ui.icon_p2.change_icon(peep.icon)
 
 		'Set GF Speed':
 			var new_speed:int = int(event.values[0])
 			gf.dance_beat = new_speed if event.values[0].is_valid_int() else 1
+		#'Alt Idle Animation':
+			#char_from_string(event.values[0]).idle_suffix = event.values[1]
 		#endregion
 		'FocusCamera', 'Camera Movement':
 			var char_int = event.values[0] # a little fix
@@ -586,15 +616,16 @@ func event_hit(event:EventData) -> void:
 				move_cam(int(char_int))
 		'PlayAnimation':
 			var data = event.values[0]
-			var peep := char_from_string(data.target)
+			var peep := char_from_string(data.get('target', 'bf'))
 			if peep.has_anim(data.anim):
-				peep.play_anim(data.anim, data.force)
+				peep.play_anim(data.anim, data.get('force', false))
 				peep.special_anim = true
 				#peep.can_sing = !data.force
 		'SetCameraBop':
 			zoom_beat = event.values[0].get('rate', 4)
 			zoom_add.game = event.values[0].intensity / (1.0 if event.values[0].intensity == 0 else 25.0)
 		'ZoomCamera':
+			if true: return
 			var data:Dictionary = event.values[0]
 			var zoom_mode:String = data.get('mode', 'direct')
 			var new_zoom:float = data.zoom if zoom_mode == 'direct' else stage.default_zoom * data.zoom
@@ -627,24 +658,23 @@ func event_hit(event:EventData) -> void:
 			#print('Changed BPM: '+ str(Conductor.bpm))
 
 func good_note_hit(note:Note) -> void:
-	if note.type.length() > 0 and !note.is_sustain: print(note.type, ' bf')
+	if !note.type.is_empty() and !note.is_sustain: print(note.type, ' bf')
 	var luad = LuaHandler.call_func('good_note_hit', [notes.find(note), note.dir, note.type, note.is_sustain])
 	if luad == LuaHandler.RETURN_TYPE.STOP: return
 	if !note.should_hit:
 		return note_miss(note)
 
 	if Conductor.vocals:
-		Conductor.audio_volume(1, 1.0)
+		Conductor.track_volume(1, 1.0)
 
 	var time:float = Conductor.song_pos - note.strum_time if !auto_play else 0.0
 	note.rating = Rating.get_rating(time)
 
-	if section_data:
-		if section_data.get('gfSection', false) and section_data.mustHitSection:
-			note.gf = true
+	if section_data.get('gfSection', false) and section_data.get('mustHitSection'):
+		note.gf = true
 
 	stage.good_note_hit(note)
-	var group:Strum_Line = ui.get_group('player')
+	var group:Strumline = ui.get_group('player')
 	#if note.gf: group = ui.get_group('gf')
 	group.singer = gf if note.gf else boyfriend
 	group.note_hit(note)
@@ -653,8 +683,8 @@ func good_note_hit(note:Note) -> void:
 	if note.is_sustain:
 		grace = true
 		if !Prefs.legacy_score:
-			to_add = (550 * get_process_delta_time()) * Conductor.playback_rate
-		ui.hp += (4 * get_process_delta_time())
+			to_add = (550 * get_process_delta_time()) * Conductor.rate
+		health += (4 * get_process_delta_time())
 	else:
 		var judge_info:Array = Rating.get_score(note.rating)
 		to_add = int(500 - abs(time)) # 500 is the perfect hit score amount
@@ -667,7 +697,7 @@ func good_note_hit(note:Note) -> void:
 		ui.note_percent += judge_info[1]
 		ui.total_hit += 1
 		ui.hit_count[note.rating] += 1
-		ui.hp += 1.0
+		health += 1.0
 
 		pop_up_combo(note.rating, combo, time <= 0)
 
@@ -691,7 +721,7 @@ func opponent_note_hit(note:Note) -> void:
 			note.gf = true
 
 	if Conductor.vocals:
-		Conductor.audio_volume(2 if Conductor.mult_vocals else 1, 1.0)
+		Conductor.track_volume(2 if Conductor.mult_vocals else 1, 1.0)
 
 	stage.opponent_note_hit(note)
 	var group = ui.get_group('opponent')
@@ -721,11 +751,11 @@ func note_miss(note:Note) -> void:
 		ui.total_hit += 1
 
 		var hp_diff:float = ((note.visual_len / 30.0) if note.is_sustain else 5.0)
-		if note.is_sustain and grace and ui.hp - hp_diff <= 0: # big ass sustains wont kill you instantly
+		if note.is_sustain and grace and health - hp_diff <= 0: # big ass sustains wont kill you instantly
 			grace = false
-			hp_diff = ui.hp - 0.1
+			hp_diff = health - 0.1
 
-		ui.hp -= hp_diff
+		health -= hp_diff
 
 		ui.player_strums[note.dir].play_anim('press', true)
 		ui.player_strums[note.dir].reset_timer = 0.15
@@ -742,9 +772,9 @@ func note_miss(note:Note) -> void:
 		gf.anim_timer = 0.5
 
 	combo = 0
-	#ui.hp += 10
+	#health += 10
 	if Conductor.vocals:
-		Conductor.audio_volume(1, 0)
+		Conductor.track_volume(1, 0)
 	ui.update_score_txt()
 
 func ghost_tap(dir:int) -> void:
@@ -755,22 +785,22 @@ func ghost_tap(dir:int) -> void:
 	if Prefs.ghost_tapping == 'insta-kill':
 		return try_death()
 
-	boyfriend.sing(dir, 'miss')
+	ui.get_group('player').sing(dir, 'miss')
 	score -= 10 if Prefs.legacy_score else 1500
 
-	ui.hp -= 2.5
+	health -= 2.5
 
 	pop_up_combo('miss', '', true)
 
 	if Conductor.vocals:
-		Conductor.audio_volume(1, 0)
+		Conductor.track_volume(1, 0)
 	ui.update_score_txt()
 
 func pop_up_combo(_rating:String = 'sick', _combo = -1, _early:bool = true) -> void:
 	if Prefs.rating_cam == 'none': return
 	var layer:Callable = ui.add_behind if Prefs.rating_cam == 'hud' else add_child
 
-	var new_group:Rating.RatingGroup = Judge.make_group(_rating, _combo, _early)
+	var new_group:Rating.RatingGroup = judge.make_group(_rating, _combo, _early)
 	layer.call(new_group)
 
 	new_group.tween_rating(0.2, Conductor.crochet * 0.001)
@@ -782,16 +812,21 @@ func make_note(data:NoteData) -> void:
 	new_note.speed = cur_speed
 	notes.append(new_note)
 	stage.note_added(new_note)
+
+	LuaHandler.call_func('note_added', [notes.find(new_note), new_note.dir, new_note.type, false])
 	if new_note.must_press and new_note.should_hit: note_count += 1
 
 	var to_add:String = 'player' if new_note.must_press else 'opponent'
-
+	var le_skin:StrumSkin = ui.get_group(to_add).skin
+	new_note.skin = le_skin
 	if data.length > Note.min_len: # if it has a sustain thats long enough
 		var new_sustain:Note = Note.new(new_note, true)
 		new_sustain.speed = new_note.speed
+		new_sustain.skin = le_skin
 
 		notes.append(new_sustain)
 		stage.note_added(new_sustain)
+		LuaHandler.call_func('note_added', [notes.find(new_sustain), new_sustain.dir, new_sustain.type, true])
 
 		ui.add_to_strum_group(new_sustain, to_add)
 

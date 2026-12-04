@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://b107lkgl6o7qv"]
+
+[ext_resource type="Script" uid="uid://cqcmdk030iclm" path="res://game/scenes/stages/school-evil-erect.gd" id="1_jplkg"]
+[ext_resource type="Script" uid="uid://cpk88phsyg88s" path="res://game/objects/ScrollSprite.gd" id="2_vlysm"]
+[ext_resource type="Texture2D" uid="uid://8xgllrrnx0wm" path="res://assets/images/stages/school-evil/erect/weebBackSpikes.png" id="3_yp60m"]
+[ext_resource type="Texture2D" uid="uid://btkv66g2t7i05" path="res://assets/images/stages/school-evil/erect/weebSchool.png" id="4_eixv7"]
+[ext_resource type="Texture2D" uid="uid://cflb17rijua48" path="res://assets/images/stages/school-evil/erect/backSpike.png" id="5_pdw8p"]
+[ext_resource type="Texture2D" uid="uid://di5vvlgf8r3dy" path="res://assets/images/stages/school-evil/erect/weebStreet.png" id="6_o3a6f"]
+
+[node name="SchoolEvilErect" type="Node2D" unique_id=1185661095]
+script = ExtResource("1_jplkg")
+default_zoom = 1.0
+bf_pos = Vector2(870, 90)
+dad_pos = Vector2(30, 10)
+gf_pos = Vector2(400, 130)
+bf_cam_offset = Vector2(-100, 100)
+dad_cam_offset = Vector2(100, 40)
+metadata/_custom_type_script = "uid://brc0vwfyspbi4"
+
+[node name="Sky" type="ColorRect" parent="." unique_id=540292587]
+texture_filter = 1
+offset_left = -3100.0
+offset_top = -3000.0
+offset_right = -1900.0
+offset_bottom = -1800.0
+scale = Vector2(6, 6)
+color = Color(0, 0, 0, 1)
+
+[node name="BackSpikes" type="Node2D" parent="." unique_id=450087140]
+script = ExtResource("2_vlysm")
+scroll_factor = Vector2(0.5, 0.5)
+metadata/_custom_type_script = "uid://cpk88phsyg88s"
+
+[node name="Sprite" type="Sprite2D" parent="BackSpikes" unique_id=986011763]
+texture_filter = 1
+position = Vector2(-842, -180)
+scale = Vector2(6, 6)
+texture = ExtResource("3_yp60m")
+centered = false
+
+[node name="EvilSchool" type="Node2D" parent="." unique_id=1307151285]
+script = ExtResource("2_vlysm")
+scroll_factor = Vector2(0.75, 0.75)
+
+[node name="Sprite" type="Sprite2D" parent="EvilSchool" unique_id=2037983896]
+texture_filter = 1
+position = Vector2(-816, -38)
+scale = Vector2(6, 6)
+texture = ExtResource("4_eixv7")
+centered = false
+
+[node name="Spike" type="Node2D" parent="." unique_id=2088503083]
+script = ExtResource("2_vlysm")
+scroll_factor = Vector2(0.85, 0.85)
+
+[node name="Sprite" type="Sprite2D" parent="Spike" unique_id=1298640876]
+texture_filter = 1
+position = Vector2(1416, 464)
+scale = Vector2(4.8, 4.8)
+texture = ExtResource("5_pdw8p")
+centered = false
+
+[node name="EvilStreet" type="Sprite2D" parent="." unique_id=1255984191]
+texture_filter = 1
+position = Vector2(-662, 6)
+scale = Vector2(6, 6)
+texture = ExtResource("6_o3a6f")
+centered = false

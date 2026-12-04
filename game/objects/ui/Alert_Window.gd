@@ -1,10 +1,10 @@
-class_name AlertWindow; extends ColorRect
+class_name AlertWindow; extends Panel
 
 signal on_add
 signal on_leave
 
 ## Icon the window will have. Can be 'ERROR', 'WARN', 'CHECK', or 'INFO'
-@export_enum('ERROR', 'WARN', 'CHECK', 'INFO') var ALERT_TYPE:String = 'ERROR'
+@export_enum('ERROR', 'WARN', 'CHECK', 'INFO') var alert_type:String = 'ERROR'
 ## Max time the window will stay when made, when [code]can_die[/code] is enabled.
 ## (Resets [code]life_time[/code] when changed!)
 @export var max_time:float = 4.0:
@@ -12,7 +12,8 @@ signal on_leave
 		max_time = new_max
 		life_time = max_time
 
-## How long the window has left until moving offscreen. Only used when [code]can_die[/code] is enabled.
+## How long the window has left until moving offscreen and unloading.
+## [br]Only used when [code]can_die[/code] is enabled.
 var life_time:float = 4.0
 
 ## Whether or not the [code]life_time[/code] can deplete. (Useful for times with multiple alerts)
@@ -37,21 +38,22 @@ const ALERT_DATA = {
 	'INFO' : ['', Color.WHITE, '']
 } # 696969
 
+@onready var _panel:StyleBox = get_theme_stylebox('panel')
 var _last_vis:bool
 func _ready() -> void:
 	mouse_entered.connect(func():
 		_last_vis = Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
-		Game.set_mouse_visibility(true)
+		Game.mouse_visible = true
 		life_time = max_time # if you hovered over it, reset the life time
 		can_die = false
 	)
 	mouse_exited.connect(func():
-		Game.set_mouse_visibility(_last_vis)
+		Game.mouse_visible = _last_vis
 		can_die = true
 	)
 
-	var data:Array = ALERT_DATA[ALERT_TYPE]
-	$Outline.color = Color(data[1] / 1.5, 1)
+	var data:Array = ALERT_DATA[alert_type]
+	_panel.border_color = Color(data[1] / 1.5, 1)
 
 	if !data[2].is_empty():
 		$Icon.texture = load('res://assets/images/ui/noti_%s.png' % data[2])

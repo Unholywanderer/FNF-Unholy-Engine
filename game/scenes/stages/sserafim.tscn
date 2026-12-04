@@ -1,0 +1,177 @@
+[gd_scene format=3 uid="uid://dwohpvq8d2d1c"]
+
+[ext_resource type="Script" uid="uid://bqtcc0dwt8t2p" path="res://game/scenes/stages/sserafim.gd" id="1_sjhg1"]
+[ext_resource type="Texture2D" uid="uid://btdis2761755p" path="res://assets/images/stages/sserafim/bg.png" id="3_q34ij"]
+[ext_resource type="Texture2D" uid="uid://cqxhn3w1jskgr" path="res://assets/images/stages/sserafim/floor.png" id="4_1tpk5"]
+[ext_resource type="Texture2D" uid="uid://b2x6cnl0spedk" path="res://assets/images/stages/sserafim/back-tables.png" id="4_bqcy5"]
+[ext_resource type="Texture2D" uid="uid://cd4d77etx0fxp" path="res://assets/images/stages/sserafim/back-stools.png" id="6_nauu6"]
+[ext_resource type="Texture2D" uid="uid://dhquowcnv7l6o" path="res://assets/images/stages/sserafim/truck-stuff.png" id="7_mylgv"]
+[ext_resource type="Texture2D" uid="uid://bfv0nnwswf3d7" path="res://assets/images/stages/sserafim/truck-door.png" id="8_qj5y7"]
+[ext_resource type="Texture2D" uid="uid://cpqgecy3bhnqj" path="res://assets/images/stages/sserafim/front-stool.png" id="9_y8dsv"]
+[ext_resource type="Script" uid="uid://ctnes3nxk1qlt" path="res://game/objects/Atlas.gd" id="10_qj5y7"]
+[ext_resource type="Script" uid="uid://dy4vnmv4435ty" path="res://addons/gdanimate/formats/animate_symbol_library.gd" id="11_y8dsv"]
+[ext_resource type="Script" uid="uid://dkyyuwqo0dy7q" path="res://addons/gdanimate/formats/texture_atlas/atlas.gd" id="12_3ycyy"]
+[ext_resource type="Texture2D" uid="uid://bqqkcf13j2r0r" path="res://assets/images/stages/sserafim/dust/dustBack.png" id="13_3ycyy"]
+[ext_resource type="Script" uid="uid://cpk88phsyg88s" path="res://game/objects/ScrollSprite.gd" id="14_etki5"]
+[ext_resource type="Script" uid="uid://bwm24u7374alu" path="res://game/objects/VelocitySprite.gd" id="14_toejt"]
+
+[sub_resource type="Resource" id="Resource_y8dsv"]
+script = ExtResource("12_3ycyy")
+folder = "res://assets/images/stages/sserafim/cutscene/gfGetUp"
+override_enable = false
+metadata/_custom_type_script = "uid://dkyyuwqo0dy7q"
+
+[sub_resource type="Resource" id="Resource_toejt"]
+script = ExtResource("12_3ycyy")
+folder = "res://assets/images/characters/sserafim/sserafim-gf"
+override_enable = false
+metadata/_custom_type_script = "uid://dkyyuwqo0dy7q"
+
+[sub_resource type="Resource" id="Resource_qj5y7"]
+script = ExtResource("12_3ycyy")
+folder = "res://assets/images/stages/sserafim/cutscene/bfGetUp"
+override_enable = false
+metadata/_custom_type_script = "uid://dkyyuwqo0dy7q"
+
+[sub_resource type="Resource" id="Resource_etki5"]
+script = ExtResource("12_3ycyy")
+folder = "res://assets/images/characters/bf/sakura"
+override_enable = false
+metadata/_custom_type_script = "uid://dkyyuwqo0dy7q"
+
+[sub_resource type="Resource" id="Resource_3ycyy"]
+script = ExtResource("12_3ycyy")
+folder = "res://assets/images/characters/sserafim/yunjin"
+override_enable = false
+metadata/_custom_type_script = "uid://dkyyuwqo0dy7q"
+
+[node name="Spaghetti" type="Node2D" unique_id=1310180799]
+script = ExtResource("1_sjhg1")
+default_zoom = 0.5
+bf_pos = Vector2(1000, 240)
+gf_pos = Vector2(621, -77)
+metadata/_custom_type_script = "uid://brc0vwfyspbi4"
+
+[node name="BG" type="Node2D" parent="." unique_id=2043023909]
+script = ExtResource("14_etki5")
+scroll_factor = Vector2(0.75, 0.75)
+metadata/_custom_type_script = "uid://cpk88phsyg88s"
+
+[node name="Sprite" type="Sprite2D" parent="BG" unique_id=161641937]
+position = Vector2(-1880, -660)
+texture = ExtResource("3_q34ij")
+centered = false
+
+[node name="BGTables" type="Node2D" parent="." unique_id=1398364485]
+script = ExtResource("14_etki5")
+scroll_factor = Vector2(0.75, 0.75)
+metadata/_custom_type_script = "uid://cpk88phsyg88s"
+
+[node name="Sprite" type="Sprite2D" parent="BGTables" unique_id=678107073]
+position = Vector2(-1908, 267)
+texture = ExtResource("4_bqcy5")
+centered = false
+
+[node name="Floor" type="Sprite2D" parent="." unique_id=1164649480]
+position = Vector2(-2232, 625)
+texture = ExtResource("4_1tpk5")
+centered = false
+
+[node name="BGStools" type="Node2D" parent="." unique_id=1380769150]
+script = ExtResource("14_etki5")
+scroll_factor = Vector2(0.75, 0.75)
+metadata/_custom_type_script = "uid://cpk88phsyg88s"
+
+[node name="Sprite" type="Sprite2D" parent="BGStools" unique_id=1159463768]
+position = Vector2(-1551, 431)
+texture = ExtResource("6_nauu6")
+centered = false
+
+[node name="Truck" type="Sprite2D" parent="." unique_id=1605993529]
+position = Vector2(-1155, -707)
+texture = ExtResource("7_mylgv")
+centered = false
+
+[node name="Door" type="Sprite2D" parent="." unique_id=1003263781]
+visible = false
+position = Vector2(-1153.5, -174.5)
+texture = ExtResource("8_qj5y7")
+centered = false
+
+[node name="Stools" type="Node2D" parent="." unique_id=91540557]
+script = ExtResource("14_etki5")
+scroll_factor = Vector2(0.75, 0.75)
+metadata/_custom_type_script = "uid://cpk88phsyg88s"
+
+[node name="Sprite" type="Sprite2D" parent="Stools" unique_id=5043137]
+position = Vector2(-460, 850)
+texture = ExtResource("9_y8dsv")
+centered = false
+
+[node name="CutsceneGF" type="Node2D" parent="." unique_id=1507394432]
+position = Vector2(893, 323)
+script = ExtResource("10_qj5y7")
+symbol_libraries = Array[ExtResource("11_y8dsv")]([SubResource("Resource_y8dsv")])
+centered = false
+metadata/_custom_type_script = "uid://ctnes3nxk1qlt"
+
+[node name="CutsceneGF2" type="Node2D" parent="." unique_id=1774228201]
+visible = false
+position = Vector2(621, -77)
+script = ExtResource("10_qj5y7")
+symbol_libraries = Array[ExtResource("11_y8dsv")]([SubResource("Resource_toejt")])
+symbol = &"gf idle"
+frame = 10
+playing = true
+loop = true
+centered = false
+metadata/_custom_type_script = "uid://ctnes3nxk1qlt"
+
+[node name="CutsceneBF" type="Node2D" parent="." unique_id=1113181772]
+position = Vector2(1230, 335)
+script = ExtResource("10_qj5y7")
+symbol_libraries = Array[ExtResource("11_y8dsv")]([SubResource("Resource_qj5y7")])
+centered = false
+metadata/_custom_type_script = "uid://ctnes3nxk1qlt"
+
+[node name="CutsceneBF2" type="Node2D" parent="." unique_id=1696907711]
+visible = false
+position = Vector2(1000, 240)
+script = ExtResource("10_qj5y7")
+symbol_libraries = Array[ExtResource("11_y8dsv")]([SubResource("Resource_etki5")])
+centered = false
+metadata/_custom_type_script = "uid://ctnes3nxk1qlt"
+
+[node name="Atlas2" type="Node2D" parent="." unique_id=2053117477]
+visible = false
+position = Vector2(-695, 150)
+script = ExtResource("10_qj5y7")
+symbol_libraries = Array[ExtResource("11_y8dsv")]([SubResource("Resource_3ycyy")])
+symbol = &"yunjin intro"
+frame = 38
+loop = true
+centered = false
+offset = Vector2(-469, -847)
+metadata/_custom_type_script = "uid://ctnes3nxk1qlt"
+
+[node name="Dust" type="Node2D" parent="." unique_id=2034323142]
+visible = false
+
+[node name="1" type="Sprite2D" parent="Dust" unique_id=1046445142]
+texture_repeat = 2
+texture = ExtResource("13_3ycyy")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2048, 1280)
+
+[node name="2" type="Sprite2D" parent="Dust" unique_id=1470312709]
+script = ExtResource("14_toejt")
+metadata/_custom_type_script = "uid://bwm24u7374alu"
+
+[node name="3" type="Sprite2D" parent="Dust" unique_id=1395522578]
+script = ExtResource("14_toejt")
+metadata/_custom_type_script = "uid://bwm24u7374alu"
+
+[node name="4" type="Sprite2D" parent="Dust" unique_id=1173921673]
+script = ExtResource("14_toejt")
+metadata/_custom_type_script = "uid://bwm24u7374alu"

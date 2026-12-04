@@ -29,10 +29,9 @@ shader_parameter/RainColor = Color(0.7, 0.8, 0.9, 1)
 [node name="Philly Blazin" type="Node2D" unique_id=1643530989]
 script = ExtResource("1_gj0t7")
 default_zoom = 0.75
-bf_pos = Vector2(850, -550)
-dad_pos = Vector2(-450, -550)
-gf_pos = Vector2(350, 100)
-dad_cam_offset = Vector2(350, 250)
+bf_pos = Vector2(730, 100)
+dad_pos = Vector2(90, 100)
+gf_pos = Vector2(400, 100)
 
 [node name="ScrollSprite" type="Node2D" parent="." unique_id=658072417]
 z_index = -50

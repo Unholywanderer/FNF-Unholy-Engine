@@ -16,11 +16,14 @@ func post_ready() -> void:
 	UI.get_group('player').position.x = Game.screen[0] / 2.0 - 180
 
 	if Prefs.rating_cam == 'game':
-		Main.Judge.rating_pos = Vector2(650, 250)
-		Main.Judge.combo_pos = Vector2(550, 350)
+		Main.judge.base_z_index = 1
+		Main.judge.rating_pos = Vector2(650, 250)
+		Main.judge.combo_pos = Vector2(550, 350)
+
+	Main.cam.position = Vector2(625, 350)
+	Main.lock_cam = true
 
 func _process(_delta):
-	Main.cam.position = Vector2(625, 350)
 	UI.icon_p1.position.y = 0
 	UI.icon_p2.position.y = 0
 	#var lol = ['punchHigh1', 'punchLow1', 'punchHigh2', 'punchLow2']
@@ -30,6 +33,11 @@ func _process(_delta):
 	#boyfriend.play_anim('hit'+ an.remove('punch12', ''), true)
 	#Audio.play_sound('missnote'+ str(randi_range(1, 3)), 0.1)
 	#UI.hp -= 10 * delta
+
+func beat_hit(beat:int) -> void:
+	if beat == 112:
+		Util.quick_tween(boyfriend, 'atlas:speed_scale', 0.5, Conductor.crochet * 1000)
+		Util.quick_tween(dad, 'atlas:speed_scale', 0.5, Conductor.crochet * 1000)
 
 func good_note_hit(note:Note):
 	if !note.type.begins_with('weekend-1'): return
@@ -49,7 +57,7 @@ func note_miss(note:Note):
 	darnell_anim(note.type.replace('weekend-1-', ''), true)
 
 func ghost_tap(_dir):
-	if Prefs.ghost_tapping == 'insta-kill' or UI.hp <= 5:
+	if Prefs.ghost_tapping == 'insta-kill' or Main.health <= 5:
 		darnell_anim('punchlow', true)
 	else:
 		pico_anim('punchhigh')
@@ -98,14 +106,14 @@ func pico_anim(note:String, missed:bool = false):
 			'tauntforce': boyfriend.play_anim('taunt', true)
 			'reversefakeout': boyfriend.play_anim('idle', true)
 
-	if note.contains('hit') and !missed: UI.hp -= 3
-	boyfriend.z_index = 0 if front_anims.has(boyfriend.get_anim()) else -1
+	#if note.contains('hit') and !missed: Main.health -= 3
+	boyfriend.z_index = int(front_anims.has(boyfriend.get_anim()))
 
 func darnell_anim(note, missed:bool = false):
 	dad.can_dance = false
 
 	if missed:
-		if UI.hp <= 5:
+		if Main.health <= 5:
 			dad.play_anim('punchLow'+ alter('alt_dad'), true)
 			return
 
@@ -163,7 +171,7 @@ func darnell_anim(note, missed:bool = false):
 			'tauntforce': dad.play_anim('pissed', true)
 			'reversefakeout': dad.play_anim('fakeout', true)
 
-	dad.z_index = 0 if front_anims.has(dad.get_anim()) else -1
+	dad.z_index = int(front_anims.has(dad.get_anim()))
 
 func alter(a:String):
 	set(a, !get(a))

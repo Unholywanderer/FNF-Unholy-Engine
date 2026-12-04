@@ -1,0 +1,775 @@
+[gd_scene format=3 uid="uid://coiid6nxy26gs"]
+
+[ext_resource type="PackedScene" uid="uid://cj2ryjlbhxh8b" path="res://game/objects/ui/strumline.tscn" id="1_6b7pp"]
+[ext_resource type="Script" uid="uid://dsgraohgxxhn6" path="res://game/scenes/debug/Note_Skin_Editor.gd" id="1_nmj0r"]
+[ext_resource type="Theme" uid="uid://bbjl6c1muuuvf" path="res://game/resources/themes/MinimalUI/MinimalUI.tres" id="1_qmb6b"]
+[ext_resource type="Texture2D" uid="uid://cgshgsvvq1n76" path="res://assets/images/skins/default/notes/purple_hold.png" id="2_nmj0r"]
+[ext_resource type="Texture2D" uid="uid://b4hvgxi3ilxjw" path="res://assets/images/skins/default/notes/purple_end.png" id="3_p5fdc"]
+[ext_resource type="Texture2D" uid="uid://dave1imbc216x" path="res://assets/images/leGrid.png" id="3_suu30"]
+[ext_resource type="Script" uid="uid://cnagg4jpwx1bv" path="res://game/objects/ui/Alphabet.gd" id="4_b35mo"]
+[ext_resource type="Texture2D" uid="uid://benfftdy308ox" path="res://assets/images/skins/default/notes/blue_hold.png" id="4_c8jyg"]
+[ext_resource type="Texture2D" uid="uid://2gxtxu5tahka" path="res://assets/images/skins/default/notes/blue_end.png" id="5_qmb6b"]
+[ext_resource type="Texture2D" uid="uid://digo1chl1fg8" path="res://assets/images/skins/default/notes/green_hold.png" id="6_suu30"]
+[ext_resource type="Texture2D" uid="uid://ucwewyg0cng7" path="res://assets/images/skins/default/notes/green_end.png" id="7_b35mo"]
+[ext_resource type="Texture2D" uid="uid://briql4o65v7mb" path="res://assets/images/skins/default/notes/red_hold.png" id="8_1782q"]
+[ext_resource type="Texture2D" uid="uid://qfpr3to4oxc1" path="res://assets/images/skins/default/notes/red_end.png" id="9_r7070"]
+[ext_resource type="Texture2D" uid="uid://c0hf37i7kh2v2" path="res://assets/images/skins/default/notes/purple.png" id="10_ld6lq"]
+[ext_resource type="Texture2D" uid="uid://kedvvobodqgv" path="res://assets/images/skins/default/notes/blue.png" id="11_wlaom"]
+[ext_resource type="Texture2D" uid="uid://cs0221twmq8kq" path="res://assets/images/skins/default/notes/green.png" id="12_iqm5t"]
+[ext_resource type="Texture2D" uid="uid://dgcnlwomxqgw2" path="res://assets/images/skins/default/notes/red.png" id="13_7udjb"]
+[ext_resource type="Texture2D" uid="uid://babsacl1a3cqw" path="res://assets/images/skins/default/ratings.png" id="15_c8jyg"]
+[ext_resource type="Texture2D" uid="uid://b675k06wkejhm" path="res://assets/images/skins/default/nums.png" id="16_qmb6b"]
+[ext_resource type="Texture2D" uid="uid://bhsvmlee2llor" path="res://assets/images/skins/default/timings.png" id="20_1782q"]
+[ext_resource type="Texture2D" uid="uid://cggo31fhlo02s" path="res://assets/images/skins/default/auto.png" id="21_r7070"]
+[ext_resource type="FontFile" uid="uid://vjbnkqfakb02" path="res://game/resources/themes/MinimalUI/OpenSans-Regular.ttf" id="22_ld6lq"]
+
+[sub_resource type="GDScript" id="GDScript_suu30"]
+resource_name = "StrumSkinEditor"
+script/source = "extends Control
+
+var current_data:StrumSkin = StrumSkin.new()
+@onready var strumline:Strumline = $Strumline
+
+#TODO countdown scale
+func _ready() -> void:
+	strumline.position.x += 60
+	get_parent().file_selected.connect(file_getted)
+
+var alt:bool = false
+var flash_timer:float = 0
+func _process(delta:float) -> void:
+	flash_timer += delta
+	if flash_timer >= 0.5:
+		flash_timer = 0
+		for i in strumline.strums:
+			i.play_anim('confirm' if !alt else 'press', true)
+			i.reset_timer = 0.3
+		alt = !alt
+
+var action:String = ''
+func _save_strum_skin() -> void:
+	get_parent().open_dialogue('save', '.tres')
+	action = 'save_skin'
+
+func _load_strum_skin() -> void:
+	get_parent().open_dialogue('file', '.tres')
+	action = 'load_skin'
+
+func _change_strum() -> void:
+	get_parent().open_dialogue('file', '.res')
+	action = 'load_strum'
+
+func _change_notes() -> void:
+	current_data.update_note_sprites($Name.text)
+	for i in $Notes.get_children(): #+ $Sustains.get_children():
+		if i is Sprite2D:
+			i.scale = current_data.scale
+			i.texture = current_data.note_sprites[i.get_index() % 4]
+	#get_parent().open_dialogue('files', '.png')
+	#action = 'load_notes'
+
+func _antialiased_toggled(toggled:bool) -> void:
+	current_data.antialiased = toggled
+	for i:Strum in strumline.strums:
+		i.antialiasing = toggled
+
+	for i in $Notes.get_children() + $Sustains.get_children():
+		i.texture_filter = Util.get_alias(toggled)
+
+func _name_changed(new_text:String) -> void:
+	current_data.skin_name = new_text
+
+func file_getted(file:Variant) -> void:
+	print(file)
+	match action:
+		'load_notes': pass
+			#var lets_load:Array[Texture2D] = []
+			#for i:String in file: lets_load.append(load(i))
+
+		'load_strum':
+			var new_res:SpriteFrames = load(file)
+			current_data.strum_frames = new_res
+			strumline.skin = current_data
+		'load_skin':
+			var check := ResourceLoader.load(file)
+			if check is not StrumSkin:
+				Alert.make_alert(\"Could not load!\\nIs it a StrumSkin .tres?\", Alert.WARN).max_time = 2
+				return
+			current_data = check
+			strumline.skin = current_data
+
+			$Scale.value = current_data.scale.x
+			$Spacing.value = current_data.spacing
+			$Path.text = file
+			$Name.text = current_data.skin_name
+			#$Path.text = current_data._skin_path
+			$Antialiased.button_pressed = current_data.antialiased
+			_antialiased_toggled(current_data.antialiased)
+
+			current_data.update_note_sprites(current_data.skin_name)
+			for i in $Notes.get_children() + $Sustains.get_children():
+				if i is Sprite2D:
+					i.scale = current_data.scale
+					i.texture = current_data.note_sprites[i.get_index() % 4]
+				#else:
+
+			# load strum res and shit
+		'save_skin':
+			ResourceSaver.save(current_data, file)
+			Alert.make_alert('Saved skin!\\n\"%s\"' % [str(file).get_file()])
+	action = ''
+
+func _spacing_changed(value:float) -> void:
+	strumline.spacing = value
+	current_data.spacing = value
+
+func _scale_changed(value: float) -> void:
+	for i in strumline.strums:
+		i.scale = Vector2(value, value)
+	current_data.scale = Vector2(value, value)
+"
+
+[sub_resource type="GDScript" id="GDScript_xmi11"]
+resource_name = "SkinEditor"
+script/source = "extends Control
+
+var cur_skin:SkinData = SkinData.new()
+
+func _ready() -> void:
+	get_parent().file_selected.connect(file_getted)
+
+func _update_sprite(value:float, spr:String, prop:String) -> void:
+	var spr_use:Sprite2D
+	match spr:
+		'rating': spr_use = $Ratings/Sprite
+		'combo': spr_use = $ComboNums/Sprite
+		'time': spr_use = $Timings/Sprite
+		'mark': spr_use = $AutoMark/Sprite
+
+	if prop == 'scale':
+		cur_skin.set(spr +'_scale', value)
+		spr_use.scale = Vector2(value, value)
+	else:
+		spr_use.frame = int(value) # purely visual, good for checking how the image crops
+
+func _antialiased_toggled(toggled:bool) -> void:
+	cur_skin.antialiased = toggled
+	for i:Sprite2D in [$Ratings/Sprite, $ComboNums/Sprite, $Timings/Sprite, $AutoMark/Sprite]:
+		i.texture_filter = Util.get_alias(toggled)
+
+
+var action:String = ''
+func _change_rating_sprite() -> void:
+	get_parent().open_dialogue('file', '.png')
+	action = 'change_rating'
+
+func _change_combo_sprite() -> void:
+	get_parent().open_dialogue('file', '.png')
+	action = 'change_combo'
+
+func _change_timings_sprite() -> void:
+	get_parent().open_dialogue('file', '.png')
+	action = 'change_timing'
+
+func _change_mark_sprite() -> void:
+	get_parent().open_dialogue('file', '.png')
+	action = 'change_mark'
+
+func _change_strum_skin() -> void:
+	get_parent().open_dialogue('file', '.tres')
+	action = 'change_strumskin'
+
+func _save_skin() -> void:
+	get_parent().open_dialogue('save', '.tres')
+	action = 'save_skin'
+
+func _load_skin() -> void:
+	get_parent().open_dialogue('file', '.tres')
+	action = 'load_skin'
+
+func file_getted(file:Variant) -> void:
+	match action:
+		'change_rating', 'change_combo', 'change_timing', 'change_mark':
+			var act := action.replace('change_', '')
+			var new_img:Texture2D = load(file)
+			match act:
+				'rating': $Ratings/Sprite.texture = new_img
+				'combo' : $ComboNums/Sprite.texture = new_img
+				'timing': $Timings/Sprite.texture = new_img
+				'mark'  : $AutoMark/Sprite.texture = new_img
+			cur_skin.set(act +'_skin', new_img)
+
+		'save_skin':
+			ResourceSaver.save(cur_skin, file)
+			Alert.make_alert('Saved skin!\\n\"%s\"' % [str(file).get_file()])
+
+		'load_skin':
+			var le_skin := ResourceLoader.load(file)
+			if le_skin is not SkinData: return
+			cur_skin = le_skin
+			for i in ['rating', 'combo', 'timing', 'mark']:
+				_update_sprite(cur_skin.get(i +'_scale'), i, 'scale')
+
+			$Ratings/Sprite.texture = cur_skin.rating_skin
+			$ComboNums/Sprite.texture = cur_skin.combo_skin
+			$Timings/Sprite.texture = cur_skin.timing_skin
+			$AutoMark/Sprite.texture = cur_skin.mark_skin
+			$Antialiased.button_pressed = cur_skin.antialiased
+			$Name.text = cur_skin.skin_name
+
+		'change_strumskin':
+			var new := ResourceLoader.load(file)
+			if new is not StrumSkin: return
+			cur_skin.default_strum_skin = new
+			$StrumSkin/Label.text = '\"%s\" strum skin' % [str(file).get_file()]
+
+	action = ''
+"
+
+[node name="NoteSkinEditor" type="Control" unique_id=531990016]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_qmb6b")
+script = ExtResource("1_nmj0r")
+metadata/_edit_lock_ = true
+
+[node name="BG" type="ColorRect" parent="." unique_id=409986948]
+custom_minimum_size = Vector2(1200, 700)
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.2159017, 0.21590173, 0.21590167, 1)
+metadata/_edit_lock_ = true
+
+[node name="CoolAwesomeGrid" type="Sprite2D" parent="." unique_id=1254114160]
+self_modulate = Color(0.37413925, 0.37413928, 0.37413922, 1)
+texture_repeat = 2
+texture = ExtResource("3_suu30")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1280, 720)
+metadata/_edit_lock_ = true
+
+[node name="Intro" type="Control" parent="." unique_id=1722980928]
+anchors_preset = 0
+offset_left = 830.0
+offset_top = 410.0
+offset_right = 870.0
+offset_bottom = 450.0
+metadata/_edit_lock_ = true
+
+[node name="ToStrum" type="Button" parent="Intro" unique_id=2126465439]
+layout_mode = 0
+offset_left = -640.0
+offset_right = -400.0
+offset_bottom = 85.0
+theme_override_font_sizes/font_size = 30
+text = "Strum Skins"
+
+[node name="ToUI" type="Button" parent="Intro" unique_id=1864490615]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 85.0
+theme_override_font_sizes/font_size = 30
+text = "UI Skins"
+
+[node name="Alphabet" type="Control" parent="Intro" unique_id=1548641346]
+anchors_preset = 0
+offset_left = -704.0
+offset_top = -215.0
+offset_right = 324.0
+offset_bottom = -142.0
+script = ExtResource("4_b35mo")
+bold = true
+text = "what can i do ya for?"
+metadata/_custom_type_script = "uid://cnagg4jpwx1bv"
+
+[node name="Help" type="Button" parent="." unique_id=1768000833]
+visible = false
+texture_repeat = 2
+layout_mode = 0
+offset_left = 1130.0
+offset_top = 10.0
+offset_right = 1270.0
+offset_bottom = 50.0
+text = "Help me out"
+
+[node name="Menu" type="FileDialog" parent="." unique_id=822254150]
+oversampling_override = 1.0
+use_native_dialog = true
+
+[node name="StrumSkinEditor" type="Control" parent="." unique_id=1038355146]
+visible = false
+anchors_preset = 0
+script = SubResource("GDScript_suu30")
+
+[node name="Highlight" type="ColorRect" parent="StrumSkinEditor" unique_id=1825765552]
+clip_children = 2
+layout_mode = 0
+offset_left = 388.0
+offset_right = 888.0
+offset_bottom = 720.0
+color = Color(0.13725491, 0.13725491, 0.13725491, 1)
+
+[node name="Strumline" parent="StrumSkinEditor" unique_id=568255619 instance=ExtResource("1_6b7pp")]
+layout_mode = 1
+offset_left = 414.0
+offset_top = 162.0
+offset_right = 414.0
+offset_bottom = 162.0
+
+[node name="Sustains" type="Node2D" parent="StrumSkinEditor" unique_id=714999018]
+position = Vector2(413, 208)
+
+[node name="L" type="TextureRect" parent="StrumSkinEditor/Sustains" unique_id=701062362]
+offset_left = 39.0
+offset_top = 166.0
+offset_right = 90.0
+offset_bottom = 387.42856
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("2_nmj0r")
+stretch_mode = 1
+
+[node name="End" type="Sprite2D" parent="StrumSkinEditor/Sustains/L" unique_id=1218566812]
+position = Vector2(25.5, 253)
+texture = ExtResource("3_p5fdc")
+
+[node name="D" type="TextureRect" parent="StrumSkinEditor/Sustains" unique_id=619850498]
+offset_left = 147.0
+offset_top = 166.0
+offset_right = 198.0
+offset_bottom = 387.42856
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("4_c8jyg")
+stretch_mode = 1
+
+[node name="End" type="Sprite2D" parent="StrumSkinEditor/Sustains/D" unique_id=1573129147]
+position = Vector2(25.5, 253)
+texture = ExtResource("5_qmb6b")
+
+[node name="U" type="TextureRect" parent="StrumSkinEditor/Sustains" unique_id=418440158]
+offset_left = 262.0
+offset_top = 166.0
+offset_right = 313.0
+offset_bottom = 387.42856
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("6_suu30")
+stretch_mode = 1
+
+[node name="End" type="Sprite2D" parent="StrumSkinEditor/Sustains/U" unique_id=806251110]
+position = Vector2(25.5, 253)
+texture = ExtResource("7_b35mo")
+
+[node name="R" type="TextureRect" parent="StrumSkinEditor/Sustains" unique_id=1385565791]
+offset_left = 374.0
+offset_top = 166.0
+offset_right = 425.0
+offset_bottom = 387.42856
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("8_1782q")
+stretch_mode = 1
+
+[node name="End" type="Sprite2D" parent="StrumSkinEditor/Sustains/R" unique_id=1253073634]
+position = Vector2(25.5, 253)
+texture = ExtResource("9_r7070")
+
+[node name="Notes" type="Node2D" parent="StrumSkinEditor" unique_id=1890698299]
+position = Vector2(413, 208)
+
+[node name="L" type="Sprite2D" parent="StrumSkinEditor/Notes" unique_id=1031531309]
+position = Vector2(55, 169.00003)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("10_ld6lq")
+
+[node name="D" type="Sprite2D" parent="StrumSkinEditor/Notes" unique_id=1950690057]
+position = Vector2(165.99998, 168.99997)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("11_wlaom")
+
+[node name="U" type="Sprite2D" parent="StrumSkinEditor/Notes" unique_id=1466449648]
+position = Vector2(279, 168.99997)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("12_iqm5t")
+
+[node name="R" type="Sprite2D" parent="StrumSkinEditor/Notes" unique_id=1671180837]
+position = Vector2(391.99994, 168.99997)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("13_7udjb")
+
+[node name="Path" type="Label" parent="StrumSkinEditor" unique_id=261094268]
+layout_mode = 0
+offset_left = 388.0
+offset_top = 75.0
+offset_right = 888.0
+offset_bottom = 100.0
+text = "images/ui/skins/default/strums.res"
+horizontal_alignment = 1
+
+[node name="Highight" type="ColorRect" parent="StrumSkinEditor/Path" unique_id=1991025498]
+show_behind_parent = true
+layout_mode = 0
+offset_left = -3.0517578e-05
+offset_top = -3.0517578e-05
+offset_right = 499.99997
+offset_bottom = 24.99997
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="ChangeStrum" type="Button" parent="StrumSkinEditor" unique_id=1732304747]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 200.0
+offset_right = 376.0
+offset_bottom = 235.0
+focus_mode = 0
+text = "Change Strum"
+
+[node name="ChangeNotes" type="Button" parent="StrumSkinEditor" unique_id=1314950304]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 370.99994
+offset_right = 375.99994
+offset_bottom = 405.99994
+focus_mode = 0
+text = "Change Notes"
+
+[node name="SaveStrumSkin" type="Button" parent="StrumSkinEditor" unique_id=1071609298]
+modulate = Color(0.09803922, 1, 0, 1)
+layout_mode = 0
+offset_left = 1095.3334
+offset_top = 660.5555
+offset_right = 1261.3334
+offset_bottom = 695.5555
+focus_mode = 0
+text = "Save Strum Skin"
+
+[node name="LoadStrumSkin" type="Button" parent="StrumSkinEditor" unique_id=748014279]
+modulate = Color(0.09803922, 1, 1, 1)
+layout_mode = 0
+offset_left = 1095.3334
+offset_top = 610.5555
+offset_right = 1261.3334
+offset_bottom = 645.5555
+focus_mode = 0
+text = "Load Strum Skin"
+
+[node name="Spacing" type="SpinBox" parent="StrumSkinEditor" unique_id=556387716]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 245.0
+offset_right = 375.0
+offset_bottom = 280.0
+focus_mode = 2
+max_value = 300.0
+step = 0.0
+value = 110.0
+allow_greater = true
+alignment = 1
+prefix = "Spacing: "
+custom_arrow_step = 1.0
+
+[node name="Scale" type="SpinBox" parent="StrumSkinEditor" unique_id=1344944507]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 290.0
+offset_right = 375.0
+offset_bottom = 325.0
+focus_mode = 2
+max_value = 10.0
+step = 0.1
+value = 0.7
+allow_greater = true
+alignment = 1
+prefix = "Scale:"
+custom_arrow_step = 0.1
+
+[node name="Name" type="LineEdit" parent="StrumSkinEditor" unique_id=1246129793]
+layout_mode = 0
+offset_left = 538.0
+offset_top = 630.0
+offset_right = 743.0
+offset_bottom = 665.0
+focus_mode = 1
+text = "default"
+placeholder_text = "SKIN NAME"
+alignment = 1
+
+[node name="Antialiased" type="CheckBox" parent="StrumSkinEditor" unique_id=489729383]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 335.0
+offset_right = 356.0
+offset_bottom = 358.0
+button_pressed = true
+text = "Antialiased"
+
+[node name="SkinEditor" type="Control" parent="." unique_id=683141063]
+visible = false
+anchors_preset = 0
+script = SubResource("GDScript_xmi11")
+
+[node name="LoadSkin" type="Button" parent="SkinEditor" unique_id=492647465]
+modulate = Color(0.19607843, 1, 1, 1)
+layout_mode = 0
+offset_left = 1120.0
+offset_top = 625.0
+offset_right = 1270.0
+offset_bottom = 661.0
+focus_mode = 0
+text = "Load Skin"
+
+[node name="SaveSkin" type="Button" parent="SkinEditor" unique_id=2146665706]
+modulate = Color(0.19607843, 1, 0, 1)
+layout_mode = 0
+offset_left = 1120.0
+offset_top = 665.0
+offset_right = 1270.0
+offset_bottom = 701.0
+focus_mode = 0
+text = "Save Skin"
+
+[node name="Name" type="LineEdit" parent="SkinEditor" unique_id=2006733025]
+layout_mode = 0
+offset_left = 959.0
+offset_top = 665.0
+offset_right = 1109.0
+offset_bottom = 700.0
+focus_mode = 1
+text = "default"
+placeholder_text = "Skin Name:"
+
+[node name="Ratings" type="Button" parent="SkinEditor" unique_id=1718637837]
+layout_mode = 0
+offset_left = 305.0
+offset_top = 90.0
+offset_right = 530.0
+offset_bottom = 150.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Change Sprite"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="Sprite" type="Sprite2D" parent="SkinEditor/Ratings" unique_id=1331144326]
+position = Vector2(-140, 30.999931)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("15_c8jyg")
+vframes = 6
+
+[node name="Scale" type="SpinBox" parent="SkinEditor/Ratings" unique_id=284137521]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 70.0
+offset_right = 205.0
+offset_bottom = 103.0
+min_value = 0.1
+max_value = 10.0
+step = 0.1
+value = 0.7
+prefix = "Ratings Scale:"
+custom_arrow_step = 0.1
+
+[node name="Frame" type="SpinBox" parent="SkinEditor/Ratings" unique_id=380723185]
+layout_mode = 0
+offset_left = -240.0
+offset_top = 115.0
+offset_right = -60.0
+offset_bottom = 148.0
+max_value = 5.0
+rounded = true
+prefix = "Frame"
+
+[node name="ComboNums" type="Button" parent="SkinEditor" unique_id=676575085]
+layout_mode = 0
+offset_left = 305.0
+offset_top = 515.0
+offset_right = 530.0
+offset_bottom = 575.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Change Sprite"
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Sprite" type="Sprite2D" parent="SkinEditor/ComboNums" unique_id=870317257]
+position = Vector2(-155.99988, 26.25)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("16_qmb6b")
+hframes = 10
+
+[node name="Scale" type="SpinBox" parent="SkinEditor/ComboNums" unique_id=848105473]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 70.0
+offset_right = 205.0
+offset_bottom = 103.0
+min_value = 0.1
+max_value = 10.0
+step = 0.1
+value = 0.5
+prefix = "Combo Scale:"
+custom_arrow_step = 0.1
+
+[node name="Frame" type="SpinBox" parent="SkinEditor/ComboNums" unique_id=604237542]
+layout_mode = 0
+offset_left = -240.0
+offset_top = 90.25
+offset_right = -60.0
+offset_bottom = 123.25
+max_value = 9.0
+rounded = true
+prefix = "Frame"
+
+[node name="Timings" type="Button" parent="SkinEditor" unique_id=1754506995]
+layout_mode = 0
+offset_left = 305.0
+offset_top = 300.0
+offset_right = 530.0
+offset_bottom = 360.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Change Sprite"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="Sprite" type="Sprite2D" parent="SkinEditor/Timings" unique_id=515325160]
+position = Vector2(-156, 30.999939)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("20_1782q")
+vframes = 3
+
+[node name="Scale" type="SpinBox" parent="SkinEditor/Timings" unique_id=485160542]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 70.0
+offset_right = 205.0
+offset_bottom = 103.0
+min_value = 0.1
+max_value = 10.0
+step = 0.1
+value = 0.7
+prefix = "Timing Scale:"
+custom_arrow_step = 0.1
+
+[node name="Frame" type="SpinBox" parent="SkinEditor/Timings" unique_id=187811706]
+layout_mode = 0
+offset_left = -240.0
+offset_top = 90.0
+offset_right = -60.0
+offset_bottom = 123.0
+max_value = 2.0
+rounded = true
+prefix = "Frame"
+
+[node name="AutoMark" type="Button" parent="SkinEditor" unique_id=671133585]
+layout_mode = 0
+offset_left = 968.0
+offset_top = 90.0
+offset_right = 1193.0
+offset_bottom = 150.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Change Sprite"
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Scale" type="SpinBox" parent="SkinEditor/AutoMark" unique_id=1717643029]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 70.0
+offset_right = 205.0
+offset_bottom = 103.0
+min_value = 0.1
+max_value = 10.0
+step = 0.1
+value = 0.5
+prefix = "Mark Scale:"
+custom_arrow_step = 0.1
+
+[node name="Sprite" type="Sprite2D" parent="SkinEditor/AutoMark" unique_id=153540081]
+position = Vector2(-114.99988, 30)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("21_r7070")
+
+[node name="Antialiased" type="CheckBox" parent="SkinEditor" unique_id=2063339540]
+layout_mode = 0
+offset_left = 960.0
+offset_top = 628.0
+offset_right = 1090.0
+offset_bottom = 656.0
+theme_override_font_sizes/font_size = 20
+button_pressed = true
+text = "Antialiasing"
+
+[node name="StrumSkin" type="Button" parent="SkinEditor" unique_id=1442090933]
+layout_mode = 0
+offset_left = 1000.0
+offset_top = 525.0
+offset_right = 1260.0
+offset_bottom = 570.0
+theme_override_font_sizes/font_size = 20
+text = "Change Default Strum Skin"
+
+[node name="FuckingFuckFucker" type="ColorRect" parent="SkinEditor/StrumSkin" unique_id=1707171489]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 1.0
+offset_top = -46.0
+offset_right = 259.0
+offset_bottom = 14.0
+color = Color(0, 0, 0, 1)
+
+[node name="Label" type="Label" parent="SkinEditor/StrumSkin" unique_id=974091490]
+layout_mode = 0
+offset_left = 2.0
+offset_top = -45.0
+offset_right = 258.0
+offset_bottom = -1.0
+text = "\"default.tres\" strum skin"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="SkinEditor" unique_id=1758484318]
+layout_mode = 0
+offset_left = 404.0
+offset_top = 674.0
+offset_right = 905.0
+offset_bottom = 698.0
+theme_override_fonts/font = ExtResource("22_ld6lq")
+theme_override_font_sizes/font_size = 17
+text = "Some things are loaded on demand, like the countdown sprites"
+
+[connection signal="pressed" from="Intro/ToStrum" to="." method="_to_strum_pressed"]
+[connection signal="pressed" from="Intro/ToUI" to="." method="_to_ui_pressed"]
+[connection signal="file_selected" from="Menu" to="." method="_dialogue_file_selected"]
+[connection signal="files_selected" from="Menu" to="." method="_dialogue_files_selected"]
+[connection signal="pressed" from="StrumSkinEditor/ChangeStrum" to="StrumSkinEditor" method="_change_strum"]
+[connection signal="pressed" from="StrumSkinEditor/ChangeNotes" to="StrumSkinEditor" method="_change_notes"]
+[connection signal="pressed" from="StrumSkinEditor/SaveStrumSkin" to="StrumSkinEditor" method="_save_strum_skin"]
+[connection signal="pressed" from="StrumSkinEditor/LoadStrumSkin" to="StrumSkinEditor" method="_load_strum_skin"]
+[connection signal="value_changed" from="StrumSkinEditor/Spacing" to="StrumSkinEditor" method="_spacing_changed"]
+[connection signal="value_changed" from="StrumSkinEditor/Scale" to="StrumSkinEditor" method="_scale_changed"]
+[connection signal="text_changed" from="StrumSkinEditor/Name" to="StrumSkinEditor" method="_name_changed"]
+[connection signal="toggled" from="StrumSkinEditor/Antialiased" to="StrumSkinEditor" method="_antialiased_toggled"]
+[connection signal="pressed" from="SkinEditor/LoadSkin" to="SkinEditor" method="_load_skin"]
+[connection signal="pressed" from="SkinEditor/SaveSkin" to="SkinEditor" method="_save_skin"]
+[connection signal="pressed" from="SkinEditor/Ratings" to="SkinEditor" method="_change_rating_sprite"]
+[connection signal="value_changed" from="SkinEditor/Ratings/Scale" to="SkinEditor" method="_update_sprite" binds= ["rating", "scale"]]
+[connection signal="value_changed" from="SkinEditor/Ratings/Frame" to="SkinEditor" method="_update_sprite" binds= ["rating", "frame"]]
+[connection signal="pressed" from="SkinEditor/ComboNums" to="SkinEditor" method="_change_combo_sprite"]
+[connection signal="value_changed" from="SkinEditor/ComboNums/Scale" to="SkinEditor" method="_update_sprite" binds= ["combo", "scale"]]
+[connection signal="value_changed" from="SkinEditor/ComboNums/Frame" to="SkinEditor" method="_update_sprite" binds= ["combo", "frame"]]
+[connection signal="pressed" from="SkinEditor/Timings" to="SkinEditor" method="_change_timings_sprite"]
+[connection signal="value_changed" from="SkinEditor/Timings/Scale" to="SkinEditor" method="_update_sprite" binds= ["time", "scale"]]
+[connection signal="value_changed" from="SkinEditor/Timings/Frame" to="SkinEditor" method="_update_sprite" binds= ["time", "frame"]]
+[connection signal="pressed" from="SkinEditor/AutoMark" to="SkinEditor" method="_change_mark_sprite"]
+[connection signal="value_changed" from="SkinEditor/AutoMark/Scale" to="SkinEditor" method="_update_sprite" binds= ["mark", "scale"]]
+[connection signal="toggled" from="SkinEditor/Antialiased" to="SkinEditor" method="_antialiased_toggled"]
+[connection signal="pressed" from="SkinEditor/StrumSkin" to="SkinEditor" method="_change_strum_skin"]

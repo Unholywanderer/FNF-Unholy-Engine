@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://bahdaflgvwiod"]
+
+[ext_resource type="FontFile" uid="uid://dnssbi7hjccim" path="res://assets/fonts/vcr.ttf" id="1_o681s"]
+[ext_resource type="FontFile" uid="uid://pu2dvns1070g" path="res://assets/fonts/Poppins-Medium.ttf" id="2_we6tq"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_48anx"]
+bg_color = Color(0.103743516, 0.103743546, 0.10374347, 1)
+border_width_top = 5
+border_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7lwle"]
+bg_color = Color(0.17283267, 0.17283267, 0.17283258, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+expand_margin_top = 4.0
+expand_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5csbw"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+expand_margin_top = 4.0
+expand_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kviuy"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+expand_margin_top = 4.0
+expand_margin_bottom = 4.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_6ssvg"]
+font = ExtResource("1_o681s")
+font_size = 20
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6ssvg"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.43134022, 0.43134025, 0.43134025, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_n1obd"]
+font = ExtResource("2_we6tq")
+font_size = 15
+
+[node name="Control" type="Control" unique_id=378111266]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="Song Info" type="Panel" parent="." unique_id=1614898260]
+show_behind_parent = true
+layout_mode = 0
+offset_top = 670.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_48anx")
+
+[node name="Progress" type="HSlider" parent="." unique_id=1088242027]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 675.0
+offset_right = 890.0
+offset_bottom = 715.0
+focus_mode = 0
+mouse_default_cursor_shape = 15
+theme_override_styles/slider = SubResource("StyleBoxFlat_7lwle")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_5csbw")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_kviuy")
+step = 0.0
+value = 50.0
+
+[node name="Info" type="Label" parent="." unique_id=1736614633]
+layout_mode = 0
+offset_left = 545.0
+offset_top = 609.0
+offset_right = 745.0
+offset_bottom = 659.0
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("1_o681s")
+theme_override_font_sizes/font_size = 25
+text = "Beat: %s
+Step: %s"
+horizontal_alignment = 1
+
+[node name="Time" type="Label" parent="." unique_id=1048797210]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 685.0
+offset_right = 373.0
+offset_bottom = 707.0
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("1_o681s")
+theme_override_font_sizes/font_size = 22
+text = "0:00"
+label_settings = SubResource("LabelSettings_6ssvg")
+vertical_alignment = 1
+
+[node name="Length" type="Label" parent="." unique_id=122072062]
+layout_mode = 0
+offset_left = 900.0
+offset_top = 685.0
+offset_right = 985.0
+offset_bottom = 707.0
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("1_o681s")
+theme_override_font_sizes/font_size = 22
+text = "0:00"
+label_settings = SubResource("LabelSettings_6ssvg")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Notif" type="Panel" parent="." unique_id=1810877719]
+visible = false
+layout_mode = 0
+offset_left = 530.0
+offset_top = 321.0
+offset_right = 580.0
+offset_bottom = 346.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_6ssvg")
+
+[node name="Time" type="Label" parent="Notif" unique_id=495938348]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 49.0
+offset_bottom = 24.0
+text = "0:00"
+label_settings = SubResource("LabelSettings_n1obd")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_lock_ = true

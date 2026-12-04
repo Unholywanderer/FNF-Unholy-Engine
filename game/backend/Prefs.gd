@@ -32,7 +32,7 @@ var basic_play:bool = false
 var allow_rpc:bool = true:
 	set(allow):
 		allow_rpc = allow
-		Discord.update(false, !allow)
+		DiscordRPC.update(false, !allow)
 
 var judgement_pos:Dictionary = {'game': [0, -40, -150, 70], 'hud': [580, 300, 420, 420]}
 
@@ -49,7 +49,7 @@ var femboy:bool = false
 var daniel:bool = false: # if you switch too much, it'll break lol
 	set(dani):
 		daniel = dani
-		Discord.update(true)
+		DiscordRPC.update(true)
 
 ## KEYBINDS ##
 var note_keys:Array = [
@@ -62,7 +62,7 @@ var ui_keys:Array = [
 ]
 
 func _ready():
-	Discord.init_discord()
+	DiscordRPC.init_discord()
 	update_list()
 	for i in _LIST:
 		_default_prefs.set(i.name, get(i.name))

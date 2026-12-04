@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://cksa377ifs7yg"]
+[gd_scene format=3 uid="uid://cksa377ifs7yg"]
 
 [ext_resource type="Texture2D" uid="uid://dl3hfeiw01n0l" path="res://assets/images/stages/stage/stageback.png" id="1_0woj5"]
 [ext_resource type="Script" uid="uid://cpk88phsyg88s" path="res://game/objects/ScrollSprite.gd" id="1_fgt6k"]
@@ -7,44 +7,44 @@
 [ext_resource type="Texture2D" uid="uid://cpvmxqccpxill" path="res://assets/images/stages/stage/stage_light.png" id="3_xolju"]
 [ext_resource type="Texture2D" uid="uid://c1617b2gauccj" path="res://assets/images/stages/stage/stagecurtains.png" id="4_dadxy"]
 
-[node name="Stage" type="Node2D"]
+[node name="Stage" type="Node2D" unique_id=691753781]
 script = ExtResource("1_pjqba")
 
-[node name="ScrollSprite" type="Node2D" parent="."]
+[node name="ScrollSprite" type="Node2D" parent="." unique_id=1733424257]
 script = ExtResource("1_fgt6k")
 scroll_factor = Vector2(0.9, 0.9)
 
-[node name="Back" type="Sprite2D" parent="ScrollSprite"]
+[node name="Back" type="Sprite2D" parent="ScrollSprite" unique_id=269111626]
 position = Vector2(-600, -200)
 texture = ExtResource("1_0woj5")
 centered = false
 
-[node name="Front" type="Sprite2D" parent="."]
+[node name="Front" type="Sprite2D" parent="." unique_id=670790831]
 position = Vector2(-650, 600)
 scale = Vector2(1.1, 1.1)
 texture = ExtResource("2_mlch0")
 centered = false
 
-[node name="CharacterGroup" type="Node2D" parent="."]
+[node name="CharacterGroup" type="Node2D" parent="." unique_id=1037179130]
 
-[node name="LightL" type="Sprite2D" parent="."]
+[node name="LightL" type="Sprite2D" parent="." unique_id=1944257168]
 position = Vector2(-125, -100)
 scale = Vector2(1.1, 1.1)
 texture = ExtResource("3_xolju")
 centered = false
 
-[node name="LightR" type="Sprite2D" parent="."]
+[node name="LightR" type="Sprite2D" parent="." unique_id=849645539]
 position = Vector2(1225, -100)
 scale = Vector2(1.1, 1.1)
 texture = ExtResource("3_xolju")
 centered = false
 flip_h = true
 
-[node name="ScrollSprite2" type="Node2D" parent="."]
+[node name="ScrollSprite2" type="Node2D" parent="." unique_id=1414544656]
 script = ExtResource("1_fgt6k")
 scroll_factor = Vector2(1.3, 1.3)
 
-[node name="Curtains" type="Sprite2D" parent="ScrollSprite2"]
+[node name="Curtains" type="Sprite2D" parent="ScrollSprite2" unique_id=1099941450]
 position = Vector2(-500, -300)
 scale = Vector2(0.9, 0.9)
 texture = ExtResource("4_dadxy")

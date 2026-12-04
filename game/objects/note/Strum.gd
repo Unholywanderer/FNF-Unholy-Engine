@@ -2,12 +2,12 @@ class_name Strum; extends AnimatedSprite2D;
 
 const DIRECTION:PackedStringArray = ['left', 'down', 'up', 'right']
 
-var skin:SkinInfo = SkinInfo.new()
+var skin:SkinLoader = SkinLoader.new()
 @export var is_event:bool = false:
 	set(ev):
 		is_event = ev
-		if ev: sprite_frames = load('res://assets/images/ui/eventStrum.res')
-		else: load_skin(skin.cur_skin)
+		#if ev: sprite_frames = load('res://assets/images/ui/eventStrum.res')
+		#else: load_skin(skin.cur_skin)
 
 @export var is_player:bool = false
 @export var dir:int = 0:
@@ -23,6 +23,7 @@ var skin:SkinInfo = SkinInfo.new()
 		if d != downscroll:
 			downscroll = d
 			scroll *= -1
+@export var rotate_sustains:bool = true
 
 var width:float:
 	get:
@@ -58,22 +59,10 @@ func _process(delta):
 		if reset_timer <= 0:
 			play_anim('static')
 
-func load_skin(new_skin:String = 'default'):
-	#var _last = []
-	#if !animation.contains('static'):
-	#	_last = [animation, frame]
-	if Game.persist.note_skin: #and new_skin == Game.persist.note_skin.cur_skin:
-		skin = Game.persist.note_skin
-	else:
-		skin.load_skin(new_skin)
-
-	sprite_frames = skin.strum_skin
-	scale = skin.strum_scale
-	antialiasing = skin.antialiased
-	#if _last.size() > 0:
-	#	play_anim(_last[0])
-	#	frame = _last[1]
-	#else:
+func change_skin(new_skin:StrumSkin):
+	sprite_frames = new_skin.strum_frames
+	scale = new_skin.scale
+	antialiasing = new_skin.antialiased
 	play_anim('static')
 
 func play_anim(anim:String, forced:bool = false):
@@ -92,9 +81,9 @@ func play_anim(anim:String, forced:bool = false):
 
 func toggle_rgb(enable:bool = false) -> void:
 	rgb_enabled = enable
-	rgb_shader.shader = Game.persist.cached.get('rgb_shader') if enable else null
+	rgb_shader.shader = Constants.rgb_shader if enable else null
 	if enable: rgb_shader.set_shader_parameter('mult', 1.0)
-	sprite_frames = skin.strum_skin_rgb if enable else skin.strum_skin
+	#sprite_frames = skin.strum_skin_rgb if enable else skin.strum_skin
 
 func copy_rgb(mat:Material) -> void:
 	if !rgb_allowed or !rgb_shader or !mat: return

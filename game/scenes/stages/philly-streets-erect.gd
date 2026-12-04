@@ -21,6 +21,15 @@ func post_ready() -> void:
 		gf_pos.x += 150 if !gf.speaker_data.is_empty() else 0
 		gf.position.x = gf_pos.x
 
+	var new = ShaderMaterial.new()
+	new.shader = load('res://game/resources/shaders/adjust_color.gdshader')
+	new.set_shader_parameter('hue', -5)
+	new.set_shader_parameter('saturation', -40)
+	new.set_shader_parameter('brightness', -20)
+	new.set_shader_parameter('contrast', -25)
+
+	for i:Node2D in [boyfriend, gf, dad, $SprayCanPile]: i.material = new
+
 func _process(delta:float) -> void:
 	$Skybox/Sprite.region_rect.position.x -= delta * 22
 	$Smog/Sprite.region_rect.position.x += delta * 22

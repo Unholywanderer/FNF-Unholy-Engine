@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://cpm7fcss8ly87"]
+[gd_scene format=3 uid="uid://cpm7fcss8ly87"]
 
 [ext_resource type="SpriteFrames" uid="uid://o5efv6lrdamh" path="res://assets/images/ui/dialogue/default/speech_bubble.res" id="1_p70yx"]
 [ext_resource type="FontFile" uid="uid://dgbxo5q4vbi80" path="res://assets/fonts/PM Full.ttf" id="2_6yt8u"]
@@ -8,14 +8,30 @@
 resource_name = "DialogueBox"
 script/source = "extends Control
 
+const effects = ['wait', 'rainbow', 'fade', 'wave']
 signal line_skipped(line:int)
 signal line_finished(line:int)
 signal dialogue_finished
+@onready var box:AnimatedSprite2D = $Box
 @onready var text:TypedLabel = $Box/Text
 
 var state:String = 'normal'
 var dialogue_lines:Array[Dictionary] = []
+const dia_format = {
+	'speaker': 'bf',
+	'line': '',
+	'speed': 0.04,
+}
 var cur_line:int = -1
+
+func load_dialogue(file:String) -> void:
+	dialogue_lines.clear()
+	var file_path:String = 'res://assets/songs/'+ JsonHandler.song_root +'/'+ file
+	var le_json:Dictionary = JsonHandler.parse(file_path)
+	if le_json.is_empty(): return
+
+	for i in le_json.lines:
+		dialogue_lines.append(i)
 
 func load_legacy(file:String) -> void:
 	dialogue_lines.clear()
@@ -25,29 +41,30 @@ func load_legacy(file:String) -> void:
 
 	for i in dialogue.size():
 		var line_data:Array = dialogue[i].substr(1).split(':')
-		dialogue_lines.append({'speaker': line_data[0], 'text': line_data[1].strip_edges()})
+		dialogue_lines.append({'speaker': line_data[0], 'line': line_data[1].strip_edges()})
 
-func play_dialogue(txt_speed:float = 0.05) -> void:
+func play_dialogue(_txt_speed:float = 0.05) -> void:
 	cur_line += 1
 	if cur_line > dialogue_lines.size() - 1:
 		dialogue_finished.emit()
 		text.hide()
-		$Box.play_backwards(&\"normal-open\")
-		return #queue_free()
-	text.text = dialogue_lines[cur_line].get('text', 'Oops!')
+		box.play_backwards(&\"normal-open\")
+		return
+
+	text.text = dialogue_lines[cur_line].get('line', 'Oops!')
 	text.start()
-	$Box.flip_h = dialogue_lines[cur_line].get('speaker', 'bf') == 'dad'
-	Game.scene.move_cam(!$Box.flip_h)
+	box.flip_h = dialogue_lines[cur_line].get('speaker', 'bf') == 'dad'
+	#Game.scene.move_cam(!box.flip_h)
 
 func _ready() -> void:
-	text.finished.connect(func(): line_finished.emit(cur_line))
-	$Box.animation_finished.connect(func() -> void:
-		if $Box.animation.contains(&'open'):
-			if $Box.frame == 0: return queue_free()
-			$Box.play($Box.animation.replace('open', 'idle'))
+	text.finishedd.connect(func(): line_finished.emit(cur_line))
+	box.animation_finished.connect(func() -> void:
+		if box.animation.contains(&'open'):
+			if box.frame == 0: return queue_free()
+			box.play(box.animation.replace('open', 'idle'))
 	)
-	$Box.frame = 0
-	$Box.play(&\"normal-open\")
+	box.frame = 0
+	box.play(&\"normal-open\")
 	Audio.play_sound('dia_Open', 1, true)
 
 func _unhandled_key_input(event:InputEvent) -> void:
@@ -58,14 +75,17 @@ func _unhandled_key_input(event:InputEvent) -> void:
 		else:
 			Audio.play_sound('dia_Next', 1, true)
 			play_dialogue()
+
+func load_effects() -> void:
+	for i in dialogue_lines:
+		var cur = i.get('line')
 "
 
-[sub_resource type="LabelSettings" id="LabelSettings_upp41"]
-font = ExtResource("2_6yt8u")
-font_size = 45
-font_color = Color(0, 0, 0, 1)
+[sub_resource type="FontVariation" id="FontVariation_6yt8u"]
+base_font = ExtResource("2_6yt8u")
+variation_embolden = 1.1
 
-[node name="DialogueUI" type="Control"]
+[node name="DialogueUI" type="Control" unique_id=264574010]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -74,7 +94,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = SubResource("GDScript_p70yx")
 
-[node name="FadeBG" type="ColorRect" parent="."]
+[node name="FadeBG" type="ColorRect" parent="." unique_id=908775780]
 layout_mode = 0
 offset_left = -3.0
 offset_top = -3.0
@@ -82,23 +102,45 @@ offset_right = 1287.0
 offset_bottom = 726.0
 color = Color(1, 1, 1, 0)
 
-[node name="TextTimer" type="Timer" parent="."]
+[node name="TextTimer" type="Timer" parent="." unique_id=1223756213]
 unique_name_in_owner = true
 
-[node name="Box" type="AnimatedSprite2D" parent="."]
+[node name="Box" type="AnimatedSprite2D" parent="." unique_id=866482952]
+clip_children = 2
 position = Vector2(640, 523)
 sprite_frames = ExtResource("1_p70yx")
 animation = &"normal-idle"
 frame_progress = 0.0726442
 
-[node name="Text" type="Label" parent="Box"]
+[node name="Text2" type="RichTextLabel" parent="Box" unique_id=1958683966]
+visible = false
 offset_left = -533.0
 offset_top = -42.0
 offset_right = 540.0
 offset_bottom = 123.0
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("2_6yt8u")
+theme_override_fonts/bold_font = SubResource("FontVariation_6yt8u")
+theme_override_font_sizes/normal_font_size = 40
+bbcode_enabled = true
+text = "Lorem Ipsum or however the fuck that filler text goes i dont[img=top,top,150]res://assets/images/logoBumpin.png[/img]remember right now"
+scroll_active = false
+
+[node name="Text" type="RichTextLabel" parent="Box" unique_id=130401801]
+clip_contents = false
+offset_left = -533.0
+offset_top = -42.0
+offset_right = 540.0
+offset_bottom = 123.0
+size_flags_vertical = 4
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("2_6yt8u")
+theme_override_font_sizes/normal_font_size = 40
+bbcode_enabled = true
 text = "Lorem Ipsum or however the fuck that filler text goes i dont remember right now"
-label_settings = SubResource("LabelSettings_upp41")
-autowrap_mode = 3
+scroll_active = false
+visible_characters_behavior = 1
 script = ExtResource("3_6yt8u")
-text_sound = "dia_Speak"
 metadata/_custom_type_script = "uid://gmqs047c4qsd"

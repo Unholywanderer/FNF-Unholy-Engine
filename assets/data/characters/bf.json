@@ -4,8 +4,8 @@
 			"name": "idle",
 			"prefix": "BF idle dance",
 			"offsets": [
-				5.0,
-				0.0
+				0,
+				0
 			],
 			"framerate": 24,
 			"frames": [],
@@ -15,8 +15,8 @@
 			"name": "singLEFT",
 			"prefix": "BF NOTE LEFT0",
 			"offsets": [
-				-6.0,
-				6.0
+				-11,
+				6
 			],
 			"framerate": 24,
 			"frames": [],
@@ -26,8 +26,8 @@
 			"name": "singDOWN",
 			"prefix": "BF NOTE DOWN0",
 			"offsets": [
-				23.0,
-				51.0
+				18,
+				51
 			],
 			"framerate": 24,
 			"frames": [],
@@ -37,8 +37,8 @@
 			"name": "singUP",
 			"prefix": "BF NOTE UP0",
 			"offsets": [
-				46.0,
-				-32.0
+				41,
+				-31
 			],
 			"framerate": 24,
 			"frames": [],
@@ -48,8 +48,8 @@
 			"name": "singRIGHT",
 			"prefix": "BF NOTE RIGHT0",
 			"offsets": [
-				50.0,
-				6.0
+				45,
+				6
 			],
 			"framerate": 24,
 			"frames": [],
@@ -59,8 +59,8 @@
 			"name": "singLEFTmiss",
 			"prefix": "BF NOTE LEFT MISS",
 			"offsets": [
-				-7.0,
-				-19.0
+				-12,
+				-19
 			],
 			"framerate": 24,
 			"frames": [],
@@ -70,8 +70,8 @@
 			"name": "singDOWNmiss",
 			"prefix": "BF NOTE DOWN MISS",
 			"offsets": [
-				15.0,
-				19.0
+				10,
+				19
 			],
 			"framerate": 24,
 			"frames": [],
@@ -81,8 +81,8 @@
 			"name": "singUPmiss",
 			"prefix": "BF NOTE UP MISS",
 			"offsets": [
-				46.0,
-				-27.0
+				41,
+				-27
 			],
 			"framerate": 24,
 			"frames": [],
@@ -92,8 +92,8 @@
 			"name": "singRIGHTmiss",
 			"prefix": "BF NOTE RIGHT MISS",
 			"offsets": [
-				44.0,
-				-22.0
+				39,
+				-22
 			],
 			"framerate": 24,
 			"frames": [],
@@ -103,8 +103,8 @@
 			"name": "hey",
 			"prefix": "BF HEY",
 			"offsets": [
-				3.0,
-				-5.0
+				-2,
+				-5
 			],
 			"framerate": 24,
 			"frames": [],
@@ -114,8 +114,8 @@
 			"name": "cheer",
 			"prefix": "BF HEY",
 			"offsets": [
-				33.0,
-				-5.0
+				28,
+				-5
 			],
 			"framerate": 24,
 			"frames": [],
@@ -125,8 +125,8 @@
 			"name": "hurt",
 			"prefix": "BF hit",
 			"offsets": [
-				-14.0,
-				-18.0
+				-19,
+				-18
 			],
 			"framerate": 24,
 			"frames": [],
@@ -136,8 +136,8 @@
 			"name": "scared",
 			"prefix": "BF idle shaking",
 			"offsets": [
-				6.0,
-				-1.0
+				1,
+				-1
 			],
 			"framerate": 24,
 			"frames": [],
@@ -147,8 +147,8 @@
 			"name": "dodge",
 			"prefix": "boyfriend dodge",
 			"offsets": [
-				10.0,
-				16.0
+				5,
+				16
 			],
 			"framerate": 24,
 			"frames": [],
@@ -158,8 +158,8 @@
 			"name": "attack",
 			"prefix": "boyfriend attack",
 			"offsets": [
-				-294.0,
-				-267.0
+				-299,
+				-267
 			],
 			"framerate": 24,
 			"frames": [],
@@ -169,8 +169,8 @@
 			"name": "pre-attack",
 			"prefix": "bf pre attack",
 			"offsets": [
-				40.0,
-				38.0
+				35,
+				38
 			],
 			"framerate": 24,
 			"frames": [],
@@ -178,16 +178,17 @@
 		}
 	],
 	"path": "characters/bf/char",
+	"death_char": "bf-dead",
 	"icon": "bf",
 	"facing_left": true,
 	"antialiasing": true,
 	"cam_offset": [
-		0.0,
-		0.0
+		0,
+		0
 	],
 	"pos_offset": [
-		0.0,
-		350.0
+		0,
+		350
 	],
 	"sing_dur": 4,
 	"scale": 1.0

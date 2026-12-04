@@ -1,14 +1,14 @@
-[gd_scene load_steps=3 format=3 uid="uid://cdcyuec4wvih5"]
+[gd_scene format=3 uid="uid://cdcyuec4wvih5"]
 
-[ext_resource type="Script" uid="uid://ce7oiqw22jbs8" path="res://game/Debug_Info.gd" id="1_hoswi"]
+[ext_resource type="Script" uid="uid://ce7oiqw22jbs8" path="res://game/DebugInfo.gd" id="1_hoswi"]
 [ext_resource type="FontFile" uid="uid://pu2dvns1070g" path="res://assets/fonts/Poppins-Medium.ttf" id="2_56t0x"]
 
-[node name="Debug_Info" type="CanvasLayer"]
+[node name="Debug_Info" type="CanvasLayer" unique_id=1529934733]
 process_mode = 3
 layer = 128
 script = ExtResource("1_hoswi")
 
-[node name="FPS" type="Label" parent="."]
+[node name="FPS" type="Label" parent="." unique_id=1565030661]
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 156.0
@@ -19,7 +19,7 @@ theme_override_fonts/font = ExtResource("2_56t0x")
 theme_override_font_sizes/font_size = 14
 text = "Freams you sec: 104!"
 
-[node name="Other" type="Label" parent="."]
+[node name="Other" type="Label" parent="." unique_id=1493737147]
 offset_left = 10.0
 offset_top = 30.0
 offset_right = 156.0
@@ -30,7 +30,23 @@ theme_override_fonts/font = ExtResource("2_56t0x")
 theme_override_font_sizes/font_size = 12
 text = "Freams you sec: 104!"
 
-[node name="Volume" type="Control" parent="."]
+[node name="ConductorInfo" type="Label" parent="." unique_id=205750047]
+visible = false
+offset_left = 10.0
+offset_top = 225.0
+offset_right = 156.0
+offset_bottom = 327.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_56t0x")
+theme_override_font_sizes/font_size = 12
+text = "Current Time: %s
+Current BPM: %s
+Current Beat: %s
+Current Step: %s
+Current Section: %s"
+
+[node name="Volume" type="Control" parent="." unique_id=1016580092]
 layout_mode = 3
 anchor_left = 0.434
 anchor_top = -0.111
@@ -40,15 +56,17 @@ offset_top = -0.0799789
 offset_right = 34.9598
 offset_bottom = 20.0
 scale = Vector2(0.8, 0.8)
+focus_behavior_recursive = 1
+mouse_behavior_recursive = 1
 
-[node name="BarsBG" type="ColorRect" parent="Volume"]
+[node name="BarsBG" type="ColorRect" parent="Volume" unique_id=1949349228]
 custom_minimum_size = Vector2(175, 100)
 layout_mode = 0
 offset_right = 175.0
 offset_bottom = 100.0
 color = Color(0, 0, 0, 0.392157)
 
-[node name="Border" type="ColorRect" parent="Volume/BarsBG"]
+[node name="Border" type="ColorRect" parent="Volume/BarsBG" unique_id=577748620]
 custom_minimum_size = Vector2(175, 25)
 layout_mode = 0
 offset_top = 75.0
@@ -56,7 +74,7 @@ offset_right = 150.0
 offset_bottom = 100.0
 color = Color(0, 0, 0, 0.392157)
 
-[node name="VolBar1" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar1" type="ColorRect" parent="Volume/BarsBG" unique_id=63980144]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 0
 offset_left = 8.75
@@ -65,7 +83,7 @@ offset_right = 18.75
 offset_bottom = 70.0
 pivot_offset = Vector2(5, 15)
 
-[node name="VolBar2" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar2" type="ColorRect" parent="Volume/BarsBG" unique_id=1953728042]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 0
 offset_left = 23.75
@@ -74,7 +92,7 @@ offset_right = 33.75
 offset_bottom = 70.0
 pivot_offset = Vector2(5, 20)
 
-[node name="VolBar3" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar3" type="ColorRect" parent="Volume/BarsBG" unique_id=62082660]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 0
 offset_left = 38.75
@@ -83,7 +101,7 @@ offset_right = 48.75
 offset_bottom = 70.0
 pivot_offset = Vector2(5, 25)
 
-[node name="VolBar4" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar4" type="ColorRect" parent="Volume/BarsBG" unique_id=64283043]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 0
 offset_left = 53.75
@@ -92,7 +110,7 @@ offset_right = 63.75
 offset_bottom = 70.0
 pivot_offset = Vector2(5, 30)
 
-[node name="VolBar5" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar5" type="ColorRect" parent="Volume/BarsBG" unique_id=604082413]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 0
 offset_left = 68.75
@@ -101,7 +119,7 @@ offset_right = 78.75
 offset_bottom = 70.0
 pivot_offset = Vector2(5, 35)
 
-[node name="VolBar6" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar6" type="ColorRect" parent="Volume/BarsBG" unique_id=2078452241]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 0
 offset_left = 83.75
@@ -110,7 +128,7 @@ offset_right = 93.75
 offset_bottom = 70.0
 pivot_offset = Vector2(5, 40)
 
-[node name="VolBar7" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar7" type="ColorRect" parent="Volume/BarsBG" unique_id=1450897886]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 0
 offset_left = 98.75
@@ -119,7 +137,7 @@ offset_right = 108.75
 offset_bottom = 70.0
 pivot_offset = Vector2(5, 45)
 
-[node name="VolBar8" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar8" type="ColorRect" parent="Volume/BarsBG" unique_id=1100714588]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 0
 offset_left = 113.75
@@ -128,7 +146,7 @@ offset_right = 123.75
 offset_bottom = 70.0
 pivot_offset = Vector2(5, 50)
 
-[node name="VolBar9" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar9" type="ColorRect" parent="Volume/BarsBG" unique_id=320423756]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 0
 offset_left = 128.75
@@ -137,7 +155,7 @@ offset_right = 138.75
 offset_bottom = 70.0
 pivot_offset = Vector2(5, 55)
 
-[node name="VolBar10" type="ColorRect" parent="Volume/BarsBG"]
+[node name="VolBar10" type="ColorRect" parent="Volume/BarsBG" unique_id=844943521]
 custom_minimum_size = Vector2(20, 10)
 layout_mode = 0
 offset_left = 143.75
@@ -146,7 +164,7 @@ offset_right = 163.75
 offset_bottom = 70.0
 pivot_offset = Vector2(10, 60)
 
-[node name="Vol" type="Label" parent="Volume"]
+[node name="Vol" type="Label" parent="Volume" unique_id=386616938]
 layout_mode = 0
 offset_left = 5.0
 offset_top = 76.0
@@ -155,7 +173,7 @@ offset_bottom = 99.0
 theme_override_fonts/font = ExtResource("2_56t0x")
 text = "Volume"
 
-[node name="Percent" type="Label" parent="Volume"]
+[node name="Percent" type="Label" parent="Volume" unique_id=145029568]
 layout_mode = 0
 offset_left = 115.0
 offset_top = 76.0
@@ -164,3 +182,47 @@ offset_bottom = 99.0
 theme_override_fonts/font = ExtResource("2_56t0x")
 text = "100%"
 horizontal_alignment = 2
+
+[node name="TraceGroup" type="Panel" parent="." unique_id=163764056]
+offset_left = -275.0
+offset_bottom = 720.0
+
+[node name="Text" type="RichTextLabel" parent="TraceGroup" unique_id=1265216325]
+layout_mode = 0
+offset_right = 275.0
+offset_bottom = 720.0
+theme_override_fonts/normal_font = ExtResource("2_56t0x")
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = true
+text = "1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31"
+scroll_active = false

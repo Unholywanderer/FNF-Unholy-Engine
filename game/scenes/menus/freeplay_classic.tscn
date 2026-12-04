@@ -3,6 +3,35 @@
 [ext_resource type="Script" uid="uid://ulnoidha3rn8" path="res://game/scenes/menus/Freeplay_Classic.gd" id="1_mvyie"]
 [ext_resource type="Texture2D" uid="uid://cpmw74f4madb6" path="res://assets/images/menuDesat.png" id="2_yfi8s"]
 [ext_resource type="FontFile" uid="uid://dnssbi7hjccim" path="res://assets/fonts/vcr.ttf" id="3_sinql"]
+[ext_resource type="PackedScene" uid="uid://dx2obsibqnub2" path="res://game/objects/confirmation_popup.tscn" id="4_mvyie"]
+[ext_resource type="Texture2D" uid="uid://v83dqnely35e" path="res://assets/images/ui/symbols.png" id="4_sinql"]
+[ext_resource type="PackedScene" uid="uid://dcc3n6k7cac8y" path="res://game/objects/music_player.tscn" id="5_yfi8s"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dcus6"]
+bg_color = Color(0, 0, 0, 0.60784316)
+border_width_left = 5
+border_width_bottom = 5
+border_color = Color(0.58383155, 0.58383155, 0.58383155, 0.60800004)
+corner_radius_bottom_left = 8
+expand_margin_left = 5.0
+expand_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xmi11"]
+bg_color = Color(0.3491902, 0.3491902, 0.3491902, 0.60800004)
+border_width_left = 5
+border_width_top = 5
+border_color = Color(0.7921569, 0.7921569, 0.7921569, 0.60784316)
+corner_radius_top_left = 8
+expand_margin_left = 5.0
+expand_margin_top = 5.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ibcq2"]
+atlas = ExtResource("4_sinql")
+region = Rect2(97, 459, 89, 93)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sinql"]
+atlas = ExtResource("4_sinql")
+region = Rect2(206, 1, 94, 93)
 
 [node name="Freeplay" type="Node2D" unique_id=440462508]
 script = ExtResource("1_mvyie")
@@ -13,48 +42,160 @@ texture = ExtResource("2_yfi8s")
 
 [node name="SongInfo" type="CanvasLayer" parent="." unique_id=79851388]
 
-[node name="ScoreBG" type="ColorRect" parent="SongInfo" unique_id=113865126]
-self_modulate = Color(1, 1, 1, 0.6)
-offset_left = 937.0
+[node name="ScoreBG" type="Panel" parent="SongInfo" unique_id=1491367218]
+offset_left = 930.0
+offset_top = 180.0
 offset_right = 1280.0
-offset_bottom = 66.0
-color = Color(0, 0, 0, 1)
+offset_bottom = 540.0
+focus_behavior_recursive = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_dcus6")
 
-[node name="Score" type="Label" parent="SongInfo" unique_id=1115190680]
+[node name="Top" type="Panel" parent="SongInfo/ScoreBG" unique_id=527198486]
+layout_mode = 0
+offset_top = -40.0
+offset_right = 350.0
+focus_behavior_recursive = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_xmi11")
+
+[node name="Difficulty" type="Label" parent="SongInfo/ScoreBG/Top" unique_id=1016858898]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 350.0
+offset_bottom = 40.0
+focus_behavior_recursive = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_sinql")
+theme_override_font_sizes/font_size = 25
+text = "NORMAL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arrows" type="Label" parent="SongInfo/ScoreBG/Top" unique_id=106077146]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 350.0
+offset_bottom = 40.0
+focus_behavior_recursive = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_sinql")
+theme_override_font_sizes/font_size = 25
+text = "<                     >"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Header" type="Label" parent="SongInfo/ScoreBG" unique_id=1373937645]
+layout_mode = 0
+offset_top = 15.0
+offset_right = 350.0
+offset_bottom = 44.0
 layout_direction = 3
-offset_left = 34.0
-offset_top = 5.0
-offset_right = 338.0
-offset_bottom = 34.0
+focus_behavior_recursive = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("3_sinql")
 theme_override_font_sizes/font_size = 32
-text = "Best Score: 0"
-horizontal_alignment = 2
+text = "=== Your Best ==="
+horizontal_alignment = 1
 
-[node name="Difficulty" type="Label" parent="SongInfo" unique_id=1016858898]
-offset_left = 1039.0
-offset_top = 39.0
-offset_right = 1151.0
-offset_bottom = 61.0
+[node name="Score" type="Label" parent="SongInfo/ScoreBG" unique_id=1115190680]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 95.0
+offset_top = 116.0
+offset_right = 240.0
+offset_bottom = 146.0
+layout_direction = 3
+focus_behavior_recursive = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("3_sinql")
-theme_override_font_sizes/font_size = 24
-text = "< NORMAL >"
+theme_override_font_sizes/font_size = 30
+text = "N\\A"
+
+[node name="Header" type="Label" parent="SongInfo/ScoreBG/Score" unique_id=1793639631]
+layout_mode = 0
+offset_left = -12.5
+offset_top = -30.0
+offset_right = 250.0
+offset_bottom = -1.0
+layout_direction = 3
+focus_behavior_recursive = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("3_sinql")
+theme_override_font_sizes/font_size = 32
+text = "Score:"
+horizontal_alignment = 1
+
+[node name="Combo" type="Label" parent="SongInfo/ScoreBG" unique_id=1555921266]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 95.0
+offset_top = 195.0
+offset_right = 225.0
+offset_bottom = 225.0
+layout_direction = 3
+focus_behavior_recursive = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("3_sinql")
+theme_override_font_sizes/font_size = 32
+text = "0"
+
+[node name="Header" type="Label" parent="SongInfo/ScoreBG/Combo" unique_id=1274716741]
+layout_mode = 0
+offset_left = -12.5
+offset_top = -30.0
+offset_right = 250.0
+offset_bottom = -1.0
+layout_direction = 3
+focus_behavior_recursive = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("3_sinql")
+theme_override_font_sizes/font_size = 32
+text = "Combo:"
+horizontal_alignment = 1
+
+[node name="RankInfo" type="Label" parent="SongInfo/ScoreBG" unique_id=872152664]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 285.0
+offset_right = 350.0
+offset_bottom = 358.0
+focus_behavior_recursive = 1
+theme_override_constants/line_spacing = 5
+theme_override_fonts/font = ExtResource("3_sinql")
+theme_override_font_sizes/font_size = 30
+text = "100.0% (S+)
+★★★ PFC"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="AddPlaylist" type="Button" parent="SongInfo" unique_id=232254448]
+self_modulate = Color(0, 0, 0, 1)
+offset_left = 1000.0
+offset_top = 545.0
+offset_right = 1060.0
+offset_bottom = 605.0
+focus_mode = 0
+icon = SubResource("AtlasTexture_ibcq2")
+flat = true
+expand_icon = true
+
 [node name="VariantTxt" type="RichTextLabel" parent="SongInfo" unique_id=478461984]
+unique_name_in_owner = true
 clip_contents = false
-offset_left = 938.0
-offset_top = 71.0
-offset_right = 1276.0
-offset_bottom = 171.0
+offset_left = 930.0
+offset_top = 55.0
+offset_right = 1280.0
+offset_bottom = 155.0
+focus_behavior_recursive = 1
 theme_override_constants/outline_size = 4
 theme_override_fonts/normal_font = ExtResource("3_sinql")
-theme_override_font_sizes/normal_font_size = 50
+theme_override_font_sizes/normal_font_size = 40
 bbcode_enabled = true
 text = "[center][wave]NORMAL"
 fit_content = true
@@ -63,16 +204,50 @@ deselect_on_focus_loss_enabled = false
 drag_and_drop_selection_enabled = false
 
 [node name="Notice" type="Label" parent="SongInfo/VariantTxt" unique_id=1848257408]
+self_modulate = Color(0.60933006, 0.6093301, 0.60933006, 1)
 layout_mode = 0
-offset_left = 50.0
-offset_top = 61.0
-offset_right = 285.0
-offset_bottom = 84.0
+offset_top = 44.0
+offset_right = 350.0
+offset_bottom = 67.0
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("3_sinql")
 theme_override_font_sizes/font_size = 20
-text = "Press Ctrl to change"
+text = "Press Ctrl to change variant"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Fade" type="ColorRect" parent="SongInfo" unique_id=1136498537]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+focus_behavior_recursive = 1
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Confirm" parent="SongInfo" unique_id=1694506303 instance=ExtResource("4_mvyie")]
+visible = false
+offset_left = 465.0
+offset_top = 283.0
+offset_right = 815.0
+offset_bottom = 438.0
+
+[node name="Search" type="LineEdit" parent="SongInfo" unique_id=488287410]
+offset_left = 945.0
+offset_top = 15.0
+offset_right = 1272.0
+offset_bottom = 46.0
+focus_mode = 1
+theme_override_fonts/font = ExtResource("3_sinql")
+placeholder_text = "Search Songs:"
+emoji_menu_enabled = false
+select_all_on_focus = true
+right_icon = SubResource("AtlasTexture_sinql")
+icon_expand_mode = 1
+
 [node name="PlaybackInfo" type="CanvasLayer" parent="." unique_id=1846131430]
+
+[node name="MusicPlayer" parent="." unique_id=2036551397 instance=ExtResource("5_yfi8s")]
+visible = false
+
+[connection signal="pressed" from="SongInfo/AddPlaylist" to="." method="_add_playlist_pressed"]
+[connection signal="text_changed" from="SongInfo/Search" to="." method="_search_change"]

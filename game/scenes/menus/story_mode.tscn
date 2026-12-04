@@ -1,27 +1,27 @@
-[gd_scene load_steps=5 format=3 uid="uid://w7qtrprfa54m"]
+[gd_scene format=3 uid="uid://w7qtrprfa54m"]
 
 [ext_resource type="Script" uid="uid://dbbjuigqo5vx4" path="res://game/scenes/menus/Story_Mode.gd" id="1_3ouuw"]
 [ext_resource type="FontFile" uid="uid://dnssbi7hjccim" path="res://assets/fonts/vcr.ttf" id="1_bbas5"]
 [ext_resource type="SpriteFrames" uid="uid://d3x7u76ar7tyl" path="res://assets/images/story_mode/arrows.res" id="3_0xjby"]
 [ext_resource type="Texture2D" uid="uid://c2vsbmigb5d81" path="res://assets/images/story_mode/difficulties/normal.png" id="4_g360v"]
 
-[node name="Story_Mode" type="Node2D"]
+[node name="Story_Mode" type="Node2D" unique_id=737098798]
 script = ExtResource("1_3ouuw")
 
-[node name="WeekBG" type="ColorRect" parent="."]
+[node name="WeekBG" type="ColorRect" parent="." unique_id=669182181]
 offset_top = 441.0
 offset_right = 1280.0
 offset_bottom = 720.0
 color = Color(0, 0, 0, 1)
 
-[node name="Weeks" type="Node2D" parent="."]
+[node name="Weeks" type="Node2D" parent="." unique_id=2021764237]
 
-[node name="InfoBar" type="ColorRect" parent="."]
+[node name="InfoBar" type="ColorRect" parent="." unique_id=1625771592]
 offset_right = 1280.0
 offset_bottom = 56.0
 color = Color(0, 0, 0, 1)
 
-[node name="Name" type="Label" parent="InfoBar"]
+[node name="Name" type="Label" parent="InfoBar" unique_id=1135825358]
 layout_mode = 0
 offset_left = 647.0
 offset_right = 1275.0
@@ -33,7 +33,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 text_direction = 1
 
-[node name="Score" type="Label" parent="InfoBar"]
+[node name="Score" type="Label" parent="InfoBar" unique_id=1300894307]
 layout_mode = 0
 offset_left = 8.0
 offset_right = 623.0
@@ -44,29 +44,29 @@ text = "Week Score: 0"
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="CharBG" type="ColorRect" parent="."]
+[node name="CharBG" type="ColorRect" parent="." unique_id=911564831]
 offset_top = 56.0
 offset_right = 1280.0
 offset_bottom = 442.0
 color = Color(0.976471, 0.811765, 0.317647, 1)
 
-[node name="Difficulty" type="Node2D" parent="."]
+[node name="Difficulty" type="Node2D" parent="." unique_id=10576274]
 
-[node name="ArrowLeft" type="AnimatedSprite2D" parent="Difficulty"]
+[node name="ArrowLeft" type="AnimatedSprite2D" parent="Difficulty" unique_id=820625816]
 position = Vector2(872, 572)
 sprite_frames = ExtResource("3_0xjby")
 animation = &"left"
 
-[node name="ArrowRight" type="AnimatedSprite2D" parent="Difficulty"]
+[node name="ArrowRight" type="AnimatedSprite2D" parent="Difficulty" unique_id=757210442]
 position = Vector2(1248, 572)
 sprite_frames = ExtResource("3_0xjby")
 animation = &"right"
 
-[node name="DiffSpr" type="Sprite2D" parent="Difficulty"]
+[node name="DiffSpr" type="Sprite2D" parent="Difficulty" unique_id=466171195]
 position = Vector2(1059, 572)
 texture = ExtResource("4_g360v")
 
-[node name="DiffTxt" type="Label" parent="Difficulty"]
+[node name="DiffTxt" type="Label" parent="Difficulty" unique_id=1790062214]
 visible = false
 offset_left = 901.0
 offset_top = 539.0
@@ -78,7 +78,7 @@ text = "NORMAL"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Tracks" type="Label" parent="."]
+[node name="Tracks" type="Label" parent="." unique_id=2147270027]
 self_modulate = Color(0.898039, 0.341176, 0.466667, 1)
 offset_left = 110.0
 offset_top = 470.0
@@ -88,7 +88,7 @@ theme_override_fonts/font = ExtResource("1_bbas5")
 theme_override_font_sizes/font_size = 50
 text = "TRACKS"
 
-[node name="List" type="Label" parent="Tracks"]
+[node name="List" type="Label" parent="Tracks" unique_id=1474975092]
 modulate = Color(0.898039, 0.341176, 0.466667, 1)
 layout_mode = 0
 offset_left = -99.0

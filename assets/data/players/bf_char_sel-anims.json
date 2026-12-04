@@ -1,0 +1,9 @@
+{
+    "anims": [
+        {"idle": [0, 9]},
+        {"confirm": [16, 28]}, 
+        {"unconfirm": [29, 46]},
+		{"slideIn": [50, 57]}, 
+        {"slideOut": [48, 49]}
+    ]
+}

@@ -1,162 +1,464 @@
-[gd_scene load_steps=8 format=3 uid="uid://dcc3n6k7cac8y"]
+[gd_scene format=3 uid="uid://dcc3n6k7cac8y"]
 
-[ext_resource type="Texture2D" uid="uid://c2kgfrmj64m2t" path="res://assets/images/ui/tiny_bf.png" id="1_nkmks"]
-[ext_resource type="Texture2D" uid="uid://dylyqakqm14uk" path="res://assets/images/ui/playControls.png" id="2_8rd16"]
+[ext_resource type="Texture2D" uid="uid://v83dqnely35e" path="res://assets/images/ui/symbols.png" id="1_gratd"]
+[ext_resource type="FontFile" uid="uid://pu2dvns1070g" path="res://assets/fonts/Poppins-Medium.ttf" id="3_uwwaa"]
 
 [sub_resource type="GDScript" id="GDScript_s273s"]
 script/source = "extends CanvasLayer
 
-var func_order = []
-var loop_song:bool = false
+signal button_pressed(butt:String)
+enum LOOP_MODE {DISABLED, LOOP_ALL, LOOP}
+# i could just use Conductor for most of this, but it has a lot of unneeded things for this,
+# so ill just loosely copy it
+var player:AudioStreamPlayer = AudioStreamPlayer.new()
 
-#func _ready() -> void:
-	#Conductor.load_song('bopeebo')
-	#Conductor.song_end.connect(song_finished)
+var playlist:Array[String] = []
+var playlist_id:int = 0
 
+var playing:bool = false:
+	set(play):
+		player.stream_paused = play
+		playing = play
+var playing_vocals:bool = false:
+	set(play):
+		#if _song_cache[playlist[playlist_id]].size() <= 1: return
+		#for i in player.stream.stream_count - 1:
+		#	player.stream.set_sync_stream_volume(i + 1, linear_to_db(int(play)))
+		playing_vocals = play
+
+var loop_type:LOOP_MODE = LOOP_MODE.DISABLED
+
+var rate_step:float = 0.1
+var song_rate:float = 1.0:
+	set(rate):
+		rate = wrapf(Util.round_d(rate, 2), rate_step, 5)
+		song_rate = rate
+		player.pitch_scale = rate
+
+var song_position:float = 0.0
+var song_length:float = INF
+
+var _song_cache:Dictionary[String, Array] = {} # should be like (\"dadbattle\": [inst, voices, voicesopp])
+
+func _ready() -> void:
+	add_child(player)
+	player.stream = AudioStreamSynchronized.new()
+	player.finished.connect(song_finished)
+
+var _draggin:bool = false
 var progress:float = 0.0
-@warning_ignore(\"unused_parameter\")
-func _process(delta: float) -> void:
-	progress = (abs(Conductor.song_pos / Conductor.song_length) * 100.0)
-	$Progress.value = progress
 
-func song_finished():
-	if !loop_song:
-		Conductor.paused = true
+var _last_time:float = 0.0
+var _resync_timer:float = 0.0
+@onready var progress_bar:HSlider = $BGTop/Progress
+func _process(delta:float) -> void:
+	if !player.stream.get_sync_stream(0): return
+
+	var aud_pos:float = (player.get_playback_position() + AudioServer.get_time_since_last_mix()) * 1000.0
+	if aud_pos <= _last_time:
+		_resync_timer += AudioServer.get_time_to_next_mix() * 1000.0
+	else:
+		_resync_timer = 0
+
+	_last_time = aud_pos
+	song_position = aud_pos + _resync_timer * song_rate
+	%Time.text = str(Util.to_time(song_position)) +' - '+ str(Util.to_time(song_length))
+	%Rate.text = '('+ str(song_rate) +'x)'
+	%ModTime.visible = song_rate != 1
+	if %ModTime.visible:
+		%ModTime.text = str(Util.to_time(song_position / song_rate)) +' - '+ str(Util.to_time(song_length / song_rate))
+
+	if !_draggin:
+		progress = lerpf(Util.get_percent(song_position, song_length), progress, exp(-delta * 15))
+		progress_bar.value = progress
+	else:
+		var mouse := get_viewport().get_mouse_position()
+		var bar := progress_bar.global_position
+		var base_x:float = min(max(bar.x, mouse.x), bar.x + progress_bar.size.x)
+		var time = remap(base_x, bar.x, bar.x + progress_bar.size.x, 0, song_length)
+
+		$Notif.position = Vector2(base_x, bar.y) - Vector2($Notif.size.x / 2.0, $Notif.size.y + 5)
+		$Notif/Time.text = str(Util.to_time(time)) # progress isnt technically updated
+
+func _input(event:InputEvent) -> void:
+	if event is not InputEventKey: return
+	var ctrl:bool = Input.is_key_pressed(KEY_CTRL)
+	var shift:bool = Input.is_key_pressed(KEY_SHIFT)
+	var key_pressed:Callable = func(key:Key): return Input.is_key_pressed(key) and !event.is_echo()
+
+	if key_pressed.call(KEY_LEFT):
+		if ctrl: song_rate -= 0.1; return
+		player.seek(max((song_position / 1000.0) - 5, 0))
+	if key_pressed.call(KEY_RIGHT):
+		if ctrl: song_rate += 0.1; return
+		player.seek(min((song_position / 1000.0) + 5, song_length / 1000.0))
+
+	if key_pressed.call(KEY_SPACE):
+		player_button_press('play') # just to make it easier
+
+func song_finished() -> void:
+	if loop_type != LOOP_MODE.DISABLED:
+		if loop_type == LOOP_MODE.LOOP_ALL and playlist_id >= playlist.size(): pass
+		return player.play(0)
+	playlist_id += 1
+	if playlist_id < playlist.size():
+		play_song(playlist[playlist_id])
+
+func play_song(song:String = '', variant:String = '') -> void:
+	print(song)
+	if song.is_empty() and player.stream: return player.play(0) # replay it or something
+	if variant == 'normal': variant = ''
+	song = Util.format_str(song) + variant
+	if !_song_cache.has(song): add_to_playlist(song)
+	#playlist_id = playlist.find(song)
+	player.stop()
+	player.stream.stream_count = _song_cache[song].size()
+	playing_vocals = _song_cache[song].size() > 1
+
+	for i in _song_cache[song].size():
+		player.stream.set_sync_stream(i, _song_cache[song][i])
+
+	if player.stream.get_sync_stream(0):
+		song_length = roundf(player.stream.get_sync_stream(0).get_length() * 1000.0)
+
+	%SongName.text = song.to_upper()
+	playing = true
+	player.play(0)
+	update_play_sprite(false)
+	print(playlist_id)
+
+func add_to_playlist(song:String, variant:String = '') -> void:
+	if variant == 'normal': variant = ''
+	song = Util.format_str(song)
+	if playlist.has(song + variant): return
+	playlist.append(song + variant)
+
+	var grabbed_audios:Array[AudioStream] = []
+	var path:String = 'songs/'+ song +'/audio/%s.ogg' # myehh
+	if !variant.is_empty(): # this wont do, change later
+		var inf = [song, variant]
+		path = 'songs/'+ inf[0] +'/audio/'+ inf[1] +'/%s.ogg'
+
+	var suffix:String = ''
+	#if JsonHandler.SONG.has('variant'): suffix += ('-'+ JsonHandler.SONG.variant)
+	var is_mod:bool = !Util.check_path(path % ['Inst'+ suffix]).begins_with('res://')
+
+	var check_func:Callable = ResourceLoader.exists if !is_mod else FileAccess.file_exists
+	var _alt_path:String = ('res://assets/' if !is_mod else Game.exe_path +'mods/')+ path
+
+	if check_func.call(_alt_path % ['Inst'+ suffix]):
+		grabbed_audios.append(Util.load_audio(_alt_path % ['Inst'+ suffix]))
+	if check_func.call(_alt_path % ['Voices-player'+ suffix]):
+		grabbed_audios.append(Util.load_audio(_alt_path % ['Voices-player'+ suffix]))
+		grabbed_audios.append(Util.load_audio(_alt_path % ['Voices-opponent'+ suffix]))
+	elif check_func.call(_alt_path % ['Voices'+ suffix]):
+		grabbed_audios.append(Util.load_audio(_alt_path % ['Voices'+ suffix]))
+
+	_song_cache[song + variant] = grabbed_audios
+	#set(['inst', 'vocals', 'vocals_opp'][i], tracks.stream.get_sync_stream(i))
+
+func player_button_press(button:String) -> void:
+	match button:
+		'play':
+			playing = !playing
+			update_play_sprite(playing)
+
+		'slow': song_rate -= rate_step
+		'speed': song_rate += rate_step
+		'prev': pass
+		'next': pass
+		'loop': pass
+
+	button_pressed.emit(button)
+
+func update_play_sprite(show_play:bool) -> void:
+	%Play.icon.region = Rect2(0, 465, 83, 93) if show_play else Rect2(168, 556, 57, 93)
+	%Play.icon.margin = Rect2() if show_play else Rect2(13, 0, 38, 0)
+
+func update_loop_sprite() -> void:
+	match loop_type:
+		LOOP_MODE.LOOP_ALL: pass
+		LOOP_MODE.LOOP: pass
+		_: pass
+
+func _progress_dragged(value_changed:bool) -> void:
+	if !value_changed: return
+	progress = progress_bar.value
+	var new_time:float = (progress / 100.0) * song_length
+	song_position = new_time
+	player.play(new_time / 1000.0)
+	_draggin = false
+	$Notif.hide()
+
+func _progress_drag_start() -> void: _draggin = true; $Notif.show()
 "
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_goe3p"]
-atlas = ExtResource("1_nkmks")
-region = Rect2(0, 0, 75, 0)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2eukb"]
+bg_color = Color(0.2159017, 0.21590173, 0.21590167, 1)
+border_color = Color(0.31431597, 0.31431615, 0.3143161, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
 
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_jpbml"]
-color = Color(0.0279876, 0.2074, 0.744661, 1)
-thickness = 7
+[sub_resource type="LabelSettings" id="LabelSettings_gratd"]
+font = ExtResource("3_uwwaa")
+font_size = 20
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0wqaq"]
-bg_color = Color(0.452244, 0.651137, 1, 1)
+[sub_resource type="LabelSettings" id="LabelSettings_ibcq2"]
+font = ExtResource("3_uwwaa")
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qkmuo"]
-bg_color = Color(0.464648, 0.622138, 1, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xmi11"]
+bg_color = Color(0.118581526, 0.11858133, 0.11858145, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.2159017, 0.21590173, 0.21590167, 1)
+border_blend = true
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
-[node name="MusicPlayer" type="CanvasLayer"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_xmi11"]
+atlas = ExtResource("1_gratd")
+region = Rect2(0, 465, 83, 93)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ibcq2"]
+atlas = ExtResource("1_gratd")
+region = Rect2(1, 353, 93, 59)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uwwaa"]
+atlas = ExtResource("1_gratd")
+region = Rect2(201, 97, 94, 59)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2eukb"]
+atlas = ExtResource("1_gratd")
+region = Rect2(1, 415, 93, 47)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_35wh7"]
+atlas = ExtResource("1_gratd")
+region = Rect2(97, 409, 93, 47)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3evsb"]
+atlas = ExtResource("1_gratd")
+region = Rect2(1, 561, 81, 94)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ibcq2"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43134022, 0.43134025, 0.43134025, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_uwwaa"]
+font = ExtResource("3_uwwaa")
+font_size = 15
+
+[node name="MusicPlayer" type="CanvasLayer" unique_id=2036551397]
 script = SubResource("GDScript_s273s")
 
-[node name="BG" type="ColorRect" parent="."]
+[node name="BGTop" type="Panel" parent="." unique_id=1081241347]
 custom_minimum_size = Vector2(600, 75)
-offset_left = 272.0
-offset_top = 183.0
-offset_right = 872.0
-offset_bottom = 543.0
-scale = Vector2(1.26953, 0.164062)
-color = Color(0, 0, 0, 0.705882)
+offset_left = 340.0
+offset_top = 570.0
+offset_right = 940.0
+offset_bottom = 645.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_2eukb")
 
-[node name="BG2" type="Polygon2D" parent="."]
-position = Vector2(-239, -62)
-scale = Vector2(3.32303, 0.418197)
-color = Color(0, 0, 0, 0.705882)
-polygon = PackedVector2Array(185, 500, 153.7, 586, 383.08, 586, 353, 500)
+[node name="SongName" type="Label" parent="BGTop" unique_id=583488582]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 9.0
+offset_top = 4.0
+offset_right = 409.0
+offset_bottom = 34.0
+text = "Bopeebo"
+label_settings = SubResource("LabelSettings_gratd")
+vertical_alignment = 1
 
-[node name="Song" type="Label" parent="."]
-offset_left = 282.0
-offset_top = 195.0
-offset_right = 388.0
-offset_bottom = 218.0
-text = "SONG NAME!!"
+[node name="Time" type="Label" parent="BGTop" unique_id=1398318476]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 459.0
+offset_top = 29.0
+offset_right = 594.0
+offset_bottom = 52.0
+text = "0:00 - 0:00"
+label_settings = SubResource("LabelSettings_ibcq2")
+horizontal_alignment = 1
 
-[node name="Time" type="Label" parent="."]
-offset_left = 942.0
-offset_top = 200.0
-offset_right = 1021.0
-offset_bottom = 223.0
-text = "0:00 / 9:99"
+[node name="Rate" type="Label" parent="BGTop" unique_id=843134]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 419.0
+offset_top = 29.0
+offset_right = 479.0
+offset_bottom = 52.0
+text = "(1x)"
+label_settings = SubResource("LabelSettings_ibcq2")
+horizontal_alignment = 1
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-visible = false
-position = Vector2(658, 213)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_8rd16")
+[node name="ModTime" type="Label" parent="BGTop" unique_id=1099380724]
+unique_name_in_owner = true
+self_modulate = Color(0.39308554, 0.3930855, 0.39308548, 1)
+layout_mode = 0
+offset_left = 459.0
+offset_top = 9.0
+offset_right = 594.0
+offset_bottom = 32.0
+text = "0:00 - 0:00"
+label_settings = SubResource("LabelSettings_ibcq2")
+horizontal_alignment = 1
 
-[node name="Progress" type="HSlider" parent="."]
+[node name="Progress" type="HSlider" parent="BGTop" unique_id=202942738]
+layout_mode = 1
 anchors_preset = -1
 anchor_right = 0.441
-anchor_bottom = 0.069
-offset_left = 370.0
-offset_top = 135.0
-offset_right = 370.52
-offset_bottom = 152.086
-theme_override_icons/grabber = SubResource("AtlasTexture_goe3p")
-theme_override_styles/slider = SubResource("StyleBoxLine_jpbml")
-theme_override_styles/grabber_area = SubResource("StyleBoxFlat_0wqaq")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_qkmuo")
-step = 0.01
-value = 50.0
+anchor_bottom = 0.093
+offset_left = 5.0
+offset_top = 49.0
+offset_right = 330.4
+offset_bottom = 70.025
+focus_mode = 0
+step = 0.0
 
-[node name="Buttons" type="Control" parent="."]
-layout_mode = 3
+[node name="BGBottom" type="Panel" parent="." unique_id=622360360]
+custom_minimum_size = Vector2(600, 75)
+offset_left = 340.0
+offset_top = 645.0
+offset_right = 940.0
+offset_bottom = 720.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_xmi11")
+
+[node name="Buttons" type="Control" parent="BGBottom" unique_id=1374878694]
 anchors_preset = 0
-offset_right = 419.0
-offset_bottom = 52.0
+offset_left = -0.9999998
+offset_top = 1.5258789e-05
+offset_right = 600.0
+offset_bottom = 75.000015
+mouse_filter = 2
 
-[node name="Play" type="Sprite2D" parent="Buttons"]
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_8rd16")
-centered = false
-hframes = 6
-frame = 5
+[node name="Play" type="Button" parent="BGBottom/Buttons" unique_id=2123542774]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 270.0
+offset_top = 7.0
+offset_right = 330.0
+offset_bottom = 67.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/icon_pressed_color = Color(0.8217887, 0.82178867, 0.82178867, 1)
+theme_override_colors/icon_hover_color = Color(0.92156863, 1, 0.78431374, 1)
+theme_override_icons/icon = SubResource("AtlasTexture_xmi11")
+icon = SubResource("AtlasTexture_xmi11")
+flat = true
+expand_icon = true
 
-[node name="Pause" type="Sprite2D" parent="Buttons"]
-position = Vector2(50, 0)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_8rd16")
-centered = false
-hframes = 6
-frame = 4
+[node name="Rewind" type="Button" parent="BGBottom/Buttons" unique_id=446161235]
+layout_mode = 0
+offset_left = 195.0
+offset_top = 7.0
+offset_right = 255.0
+offset_bottom = 67.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/icon_pressed_color = Color(0.8217887, 0.82178867, 0.82178867, 1)
+theme_override_colors/icon_hover_color = Color(0.92156863, 1, 0.78431374, 1)
+theme_override_icons/icon = SubResource("AtlasTexture_xmi11")
+icon = SubResource("AtlasTexture_ibcq2")
+flat = true
+expand_icon = true
 
-[node name="Stop" type="Sprite2D" parent="Buttons"]
-position = Vector2(350, 0)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_8rd16")
-centered = false
-hframes = 6
-frame = 3
+[node name="Forward" type="Button" parent="BGBottom/Buttons" unique_id=1861449757]
+layout_mode = 0
+offset_left = 335.0
+offset_top = 7.0
+offset_right = 395.0
+offset_bottom = 67.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/icon_pressed_color = Color(0.8217887, 0.82178867, 0.82178867, 1)
+theme_override_colors/icon_hover_color = Color(0.92156863, 1, 0.78431374, 1)
+theme_override_icons/icon = SubResource("AtlasTexture_xmi11")
+icon = SubResource("AtlasTexture_uwwaa")
+flat = true
+expand_icon = true
 
-[node name="Loop" type="Sprite2D" parent="Buttons"]
-position = Vector2(100, 0)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_8rd16")
-centered = false
-hframes = 6
+[node name="Back" type="Button" parent="BGBottom/Buttons" unique_id=2134950762]
+layout_mode = 0
+offset_left = 125.0
+offset_top = 7.0
+offset_right = 185.0
+offset_bottom = 67.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/icon_pressed_color = Color(0.8217887, 0.82178867, 0.82178867, 1)
+theme_override_colors/icon_hover_color = Color(0.92156863, 1, 0.78431374, 1)
+theme_override_icons/icon = SubResource("AtlasTexture_xmi11")
+icon = SubResource("AtlasTexture_2eukb")
+flat = true
+expand_icon = true
 
-[node name="Rewind" type="Sprite2D" parent="Buttons"]
-position = Vector2(150, 0)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_8rd16")
-centered = false
-hframes = 6
-frame = 1
+[node name="Skip" type="Button" parent="BGBottom/Buttons" unique_id=301593626]
+layout_mode = 0
+offset_left = 405.0
+offset_top = 7.0
+offset_right = 465.0
+offset_bottom = 67.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/icon_pressed_color = Color(0.8217887, 0.82178867, 0.82178867, 1)
+theme_override_colors/icon_hover_color = Color(0.92156863, 1, 0.78431374, 1)
+theme_override_icons/icon = SubResource("AtlasTexture_xmi11")
+icon = SubResource("AtlasTexture_35wh7")
+flat = true
+expand_icon = true
 
-[node name="SkipBack" type="Sprite2D" parent="Buttons"]
-position = Vector2(200, 0)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_8rd16")
-centered = false
-hframes = 6
-frame = 2
+[node name="Loop" type="Button" parent="BGBottom/Buttons" unique_id=114601354]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 7.0
+offset_right = 70.0
+offset_bottom = 67.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/icon_pressed_color = Color(0.8217887, 0.82178867, 0.82178867, 1)
+theme_override_colors/icon_hover_color = Color(0.92156863, 1, 0.78431374, 1)
+theme_override_icons/icon = SubResource("AtlasTexture_xmi11")
+icon = SubResource("AtlasTexture_3evsb")
+flat = true
+expand_icon = true
 
-[node name="SkipForward" type="Sprite2D" parent="Buttons"]
-position = Vector2(250, 0)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_8rd16")
-centered = false
-flip_h = true
-hframes = 6
-frame = 4
+[node name="Notif" type="Panel" parent="." unique_id=604815673]
+visible = false
+offset_left = 144.0
+offset_top = 119.0
+offset_right = 194.0
+offset_bottom = 144.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ibcq2")
 
-[node name="FastForward" type="Sprite2D" parent="Buttons"]
-position = Vector2(300, 0)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_8rd16")
-centered = false
-flip_h = true
-hframes = 6
-frame = 5
+[node name="Time" type="Label" parent="Notif" unique_id=324310793]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 49.0
+offset_bottom = 24.0
+text = "0:00"
+label_settings = SubResource("LabelSettings_uwwaa")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Panel" type="Panel" parent="." unique_id=775473060]
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel" unique_id=1708264442]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[connection signal="drag_ended" from="BGTop/Progress" to="." method="_progress_dragged"]
+[connection signal="drag_started" from="BGTop/Progress" to="." method="_progress_drag_start"]
+[connection signal="pressed" from="BGBottom/Buttons/Play" to="." method="player_button_press" binds= ["play"]]
+[connection signal="pressed" from="BGBottom/Buttons/Rewind" to="." method="player_button_press" binds= ["slow"]]
+[connection signal="pressed" from="BGBottom/Buttons/Forward" to="." method="player_button_press" binds= ["Forward"]]
+[connection signal="pressed" from="BGBottom/Buttons/Back" to="." method="player_button_press" binds= ["Back"]]
+[connection signal="pressed" from="BGBottom/Buttons/Skip" to="." method="player_button_press" binds= ["Skip"]]

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ci52atjpwfacg"]
+
+[ext_resource type="Script" uid="uid://3uao1x1dkj20" path="res://game/scenes/debug/WeekManager.gd" id="1_lm0mr"]
+
+[node name="WeekManager" type="Node2D" unique_id=167778736]
+script = ExtResource("1_lm0mr")

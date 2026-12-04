@@ -9,14 +9,15 @@ var flash = ColorRect.new()
 var show_cow:bool = false #Util.rand_bool(5)
 var blurb:Array = []
 func _ready():
-	Discord.change_presence('Title Screen', 'Welcome to the Funkin')
+	DiscordRPC.change_presence('Title Screen', 'Welcome to the Funkin')
 	Audio.sync_conductor = true
 	Audio.volume = 0
 	Conductor.bpm = 102
 	Conductor.beat_hit.connect(beat_hit)
 
 	Conductor.song_started = true
-	Audio.play_music('freakyMenu', true, 0)
+	if !Audio.playing_music:
+		Audio.play_music('freakyMenu', true, 0)
 
 	add_child(flash)
 	move_child(flash, 4)
@@ -30,7 +31,7 @@ func _ready():
 
 	Util.center_obj($GodotLogo)
 	$GodotLogo.position.y += 75
-	if Game.persist.prev_scene != null:
+	if !Game.prev_scene.is_empty():
 		finish_intro()
 
 var danced:bool = false
@@ -130,15 +131,15 @@ func finish_intro() -> void:
 	flash_tween.tween_property(flash, 'modulate:a', 0, 4)
 
 func make_funny(text:Array, offset:int = 0) -> void:
-	for i in text.size():
-		var new_text = Alphabet.new(text[i])
+	for i:int in text.size():
+		var new_text := Alphabet.new(text[i])
 		new_text.position.x = (Game.screen[0] / 2) - (new_text.width / 2)
 		new_text.position.y += (i * 60) + 200 + offset
 		add_child(new_text)
 		added_text.append(new_text)
 
 func add_funny(text:String, offset:int = 0) -> void:
-	var new_text = Alphabet.new(text)
+	var new_text := Alphabet.new(text)
 	new_text.position.x = (Game.screen[0] / 2) - (new_text.width / 2)
 	new_text.position.y += (added_text.size() * 60) + 200 + offset
 	add_child(new_text)
@@ -156,6 +157,3 @@ func get_funny() -> Array[Array]:
 		split_intro.append(Array(txt.strip_edges().replace(',', '').split('--')))
 
 	return split_intro
-
-func on_music_finish():
-	Conductor.reset_beats()

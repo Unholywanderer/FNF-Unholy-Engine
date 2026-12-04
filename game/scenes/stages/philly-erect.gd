@@ -53,7 +53,7 @@ func _ready():
 	add_child(train)
 	move_child(train, 5)
 
-var test_pic:AnimateSymbol
+#var test_pic:AnimateSymbol
 func post_ready() -> void:
 	if SONG.song.to_lower().contains('blammed') or Util.format_str(SONG.song) == 'pico-erect':
 		can_blam = true
@@ -81,7 +81,7 @@ func post_ready() -> void:
 	#	test_pic.material = new
 	#	dad.visible = false
 		#Conductor.mult_vocals = false
-		#Conductor.audio_volume(2, 0)
+		#Conductor.track_volume(2, 0)
 	#blammin = true
 
 func countdown_start():

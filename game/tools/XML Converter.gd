@@ -114,7 +114,7 @@ func convert_xml() -> void:
 
 func _ready() -> void:
 	Prefs.auto_pause = false
-	Game.set_mouse_visibility(true)
+	Game.mouse_visible = true
 	Audio.play_music('artisticExpression')
 
 func _process(_delta :float) -> void:

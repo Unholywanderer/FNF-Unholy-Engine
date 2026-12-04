@@ -52,13 +52,12 @@ var max_combo:int = -1
 func _ready():
 	var spl_path = 'res://assets/images/ui/notesplashes/'+ Prefs.splash_sprite.to_upper() +'.res'
 	if Prefs.daniel: spl_path = 'res://assets/images/ui/notesplashes/FOREVER.res'
-	Game.persist.note_splash = load(spl_path)
-	Game.persist.note_skin = SkinInfo.new()
+	Game.note_splash = load(spl_path)
 
 	auto_play = Prefs.auto_play # there is a reason
-	if Game.persist.song_list.size() > 0:
+	if Game.song_list.size() > 0:
 		story_mode = true
-		playlist = Game.persist.song_list
+		playlist = Game.song_list
 
 	if JsonHandler.SONG.is_empty(): #i love fallbacks !! !
 		JsonHandler.parse_song("test", "hard")
@@ -74,8 +73,8 @@ func _ready():
 	cur_speed = SONG.speed
 	if Prefs.scroll_speed > 0: cur_speed = Prefs.scroll_speed
 
-	ui.icon_p1.change_icon(JsonHandler.get_character(Character.get_closest(SONG.player1)).icon, true)
-	ui.icon_p2.change_icon(JsonHandler.get_character(Character.get_closest(SONG.player2)).icon)
+	ui.icon_p1.change_icon(JsonHandler.parse_char(Character.get_closest(SONG.player1)).icon, true)
+	ui.icon_p2.change_icon(JsonHandler.parse_char(Character.get_closest(SONG.player2)).icon)
 
 	if SONG.get('stage', 'stage').begins_with('school'):
 		cur_skin = 'pixel'
@@ -88,7 +87,7 @@ func _ready():
 		Judge.rating_pos = Vector2(580, 300)
 		Judge.combo_pos = Vector2(420, 420)
 
-	Discord.change_presence('Starting '+ SONG.song.capitalize())
+	DiscordRPC.change_presence('Starting '+ SONG.song.capitalize())
 
 	if JsonHandler.chart_notes.is_empty():
 		JsonHandler.generate_chart(SONG)
@@ -115,7 +114,7 @@ func _process(delta):
 		other.add_child(load('res://game/scenes/pause_screen.tscn').instantiate())
 
 	if Prefs.allow_rpc and ui.finished_countdown:
-		Discord.change_presence('Playing '+ SONG.song +' - '+ JsonHandler.cur_diff.to_upper(),\
+		DiscordRPC.change_presence('Playing '+ SONG.song +' - '+ JsonHandler.cur_diff.to_upper(),\
 		 Util.to_time(Conductor.song_pos) +' / '+ Util.to_time(Conductor.song_length) +' | '+ \
 		  str(Util.get_percent(Conductor.song_pos, Conductor.song_length)) +'% Complete')
 
@@ -234,18 +233,18 @@ func key_release(key:int = 0) -> void:
 	ui.player_strums[key].play_anim('static')
 
 func try_death() -> void:
-	Game.persist['deaths'] += 1
+	Game.deaths += 1
 	should_save = false
 	died = true
 
 func _exit_tree() -> void:
-	Game.persist.set('seen_cutscene', false)
+	Constants.set_temp('seen_cutscene', false)
 	Audio.stop_all_sounds()
 
 func song_end() -> void:
-	if Game.persist.get('scoring') == null:
-		Game.persist.scoring = ScoreData.new()
-	var scoring:ScoreData = Game.persist.get('scoring')
+	if Game.scoring == null:
+		Game.scoring = ScoreData.new()
+	var scoring:ScoreData = Game.scoring
 	scoring.is_highscore = false
 	scoring.is_valid = should_save
 
@@ -273,15 +272,15 @@ func song_end() -> void:
 	Conductor.reset()
 
 	if song_idx + 1 >= playlist.size():
-		Game.persist.song_list = []
-		Game.persist.scoring.difficulty = JsonHandler.cur_diff
+		Game.song_list = []
+		Game.scoring.difficulty = JsonHandler.cur_diff
 		Game.switch_scene('results_screen')
 	else:
 		song_idx += 1
 		JsonHandler.parse_song(playlist[song_idx], JsonHandler.cur_diff, JsonHandler.song_variant)
 		SONG = JsonHandler.SONG
 		cur_speed = SONG.speed
-		Game.persist.set('seen_cutscene', false)
+		Constants.set_temp('seen_cutscene', false)
 		Conductor.load_song(SONG.song)
 		ui.time_circ.get_node('Song').text = SONG.song
 		refresh(true)
@@ -301,7 +300,7 @@ func refresh(restart:bool = true) -> void: # start song from beginning with no r
 
 	chunk = 0
 	if restart:
-		Discord.change_presence('Starting: '+ SONG.song.capitalize())
+		DiscordRPC.change_presence('Starting: '+ SONG.song.capitalize())
 		ui.time_circ.get_node('Pos').text = '0:00'
 		ui.time_circ.value = 0
 		Conductor.song_pos = (-Conductor.crochet * 4)
@@ -350,7 +349,7 @@ func good_note_hit(note:Note) -> void:
 		return note_miss(note)
 
 	if Conductor.vocals:
-		Conductor.audio_volume(1, 1.0)
+		Conductor.track_volume(1, 1.0)
 
 	var time:float = Conductor.song_pos - note.strum_time if !auto_play else 0.0
 	note.rating = Rating.get_rating(time)
@@ -393,13 +392,13 @@ func good_sustain_press(sustain:Note) -> void: # may or may not fuse the note_hi
 			note_miss(sustain)
 		else:
 			if Conductor.vocals:
-				Conductor.audio_volume(1, 1.0)
+				Conductor.track_volume(1, 1.0)
 
 			ui.get_group('player').note_hit(sustain)
 
 			grace = true
 			if !Prefs.legacy_score:
-				score += (550 * get_process_delta_time()) * Conductor.playback_rate
+				score += (550 * get_process_delta_time()) * Conductor.rate
 			if !died: ui.hp += (4 * get_process_delta_time())
 			ui.update_score_txt()
 			if sustain.visual_len <= 0: kill_note(sustain)
@@ -408,14 +407,14 @@ func opponent_note_hit(note:Note) -> void:
 	if note.type.length() > 0: print(note.type, ' dad')
 
 	if Conductor.vocals:
-		Conductor.audio_volume(1 + int(Conductor.mult_vocals), 1.0)
+		Conductor.track_volume(1 + int(Conductor.mult_vocals), 1.0)
 
 	ui.get_group('opponent').note_hit(note)
 	kill_note(note)
 
 func opponent_sustain_press(sustain:Note) -> void:
 	if Conductor.vocals:
-		Conductor.audio_volume(2 if Conductor.mult_vocals else 1, 1.0)
+		Conductor.track_volume(2 if Conductor.mult_vocals else 1, 1.0)
 
 	ui.get_group('opponent').note_hit(sustain)
 
@@ -447,7 +446,7 @@ func note_miss(note:Note) -> void:
 	combo = 0
 
 	if Conductor.vocals:
-		Conductor.audio_volume(1, 0)
+		Conductor.track_volume(1, 0)
 	ui.update_score_txt()
 
 func ghost_tap() -> void:
@@ -461,7 +460,7 @@ func ghost_tap() -> void:
 	pop_up_combo('miss', '', true)
 
 	if Conductor.vocals:
-		Conductor.audio_volume(1, 0)
+		Conductor.track_volume(1, 0)
 	ui.update_score_txt()
 
 func pop_up_combo(_r:String = 'sick', _com = -1, _early:bool = true, is_miss:bool = false) -> void:

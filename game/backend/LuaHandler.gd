@@ -20,9 +20,9 @@ func add_script(script:String) -> void:
 	lua.add("scene", SCENE) # current scene
 	lua.add("STOP", RETURN_TYPE.STOP)
 	lua.add("CONTINUE", RETURN_TYPE.CONTINUE)
-	for i in Game.persist.keys():
-		if Game.persist[i] == null: continue
-		lua.add(i, Game.persist[i])
+	#for i in Game.persist.keys():
+	#	if Game.persist[i] == null: continue
+	#	lua.add(i, Game.persist[i])
 
 	## Objects ##
 	lua.add("Conductor", Conductor)
@@ -42,7 +42,7 @@ func add_script(script:String) -> void:
 		lua.add("boyfriend", SCENE.boyfriend)
 		lua.add("gf", SCENE.gf)
 		lua.add("dad", SCENE.dad)
-
+		lua.add("combo", SCENE.combo)
 		lua.add("add_char", add_character)
 
 	## Lua Functions ##
@@ -53,7 +53,8 @@ func add_script(script:String) -> void:
 
 	# Helpers n random shit #
 	lua.add("tween", lua_tween)
-	lua.add("parse_json", parse_json)
+	lua.add("parse_json", JsonHandler.parse)
+	lua.add("parse_song", parse_song)
 	lua.add("play_sound", Audio.play_sound)
 	lua.add("play_music", Audio.play_music)
 	lua.add("cache", cache_file)
@@ -61,6 +62,9 @@ func add_script(script:String) -> void:
 	lua.add("get_cache", get_cached_file)
 	lua.add("switch_scene", switch_scene)
 	lua.add("key_pressed", key_pressed)
+	lua.add("get_file_list", get_file_list)
+	lua.add("wait", wait)
+	lua.add("trace", DebugInfo.trace)
 
 	# Shaders #
 	lua.add("load_shader", load_shader)
@@ -68,11 +72,9 @@ func add_script(script:String) -> void:
 	lua.add("set_param", set_param)
 
 	#lua.push_variant("import", add_variant)
-
-	if !load_lua(lua, script, !script.begins_with('C:/')): return
-	print(lua.script_path +': '+ lua.script_name +' is loaded')
-
 	if !active_lua.has(lua):
+		if !load_lua(lua, script, !script.begins_with('C:/')): return
+		print(lua.script_path +': '+ lua.script_name +' is loaded')
 		active_lua.append(lua)
 
 func remove_all():
@@ -146,9 +148,16 @@ func cache_file(tag:String, file_path:String):
 	if !ResourceLoader.exists('res://assets/'+ file_path): return
 	cached_items[tag] = load('res://assets/'+ file_path)
 
-func is_cached(tag:String): return cached_items.get(tag, null) != null
+func is_cached(tag:String): return cached_items.get(tag) != null
 func get_cached_file(tag:String):
 	return cached_items[tag] if is_cached(tag) else load('res://assets/images/logoBumpin.png')
+
+func get_file_list(path:String, ext:String = '') -> Array:
+	var arr:Array = []
+	for i in DirAccess.get_files_at('res://assets/'+ path):
+		if ext.is_empty() or ext == i.get_extension():
+			arr.append(i)
+	return arr
 
 func load_shader(shader:String) -> Shader:
 	var new_shader:Shader = null
@@ -183,8 +192,18 @@ func key_pressed(key:String = '') -> bool:
 	return Input.is_key_pressed(actual_key)
 
 func set_note(index:int = 0, property:String = '', to:Variant = null) -> void:
-	if !Game.get('notes'): return
-	Game.notes[min(index, Game.notes.length - 1)].set(property, to)
+	if !Game.scene.get('notes') or Game.scene.notes.is_empty(): return
+	Game.scene.notes[min(index, Game.scene.notes.size() - 1)].set(property, to)
+	#print(Game.scene.notes[index].get(property))
+
+func get_property(obj:Object, prop:String) -> Variant:
+	if obj == null: return null
+	var property = obj.get(prop)
+	if property is StringName: property = str(property)
+	return property
+
+func wait(time:float = 0, then:Callable = func(): pass) -> void:
+	get_tree().create_timer(time, false).timeout.connect(then)
 
 func switch_scene(new_scene:String = '', skip_trans:bool = false) -> void:
 	Game.switch_scene(new_scene, skip_trans)
@@ -208,13 +227,11 @@ func add_character(Char:Character, _layer:String = '') -> void:
 	if layer_indx > -1:
 		add_to.move_child(Char, layer_indx)
 
-func parse_json(path:String) -> Dictionary:
-	if !path.ends_with('.json'): path += '.json'
-	if !ResourceLoader.exists('res://assets/'+ path):
-		Alert.make_alert('No .json at path\n"'+ path +'"', Alert.ERROR)
-		return {}
-	var le_json = FileAccess.get_file_as_string('res://assets/'+ path)
-	return JSON.parse_string(le_json)
+func parse_song(path:String) -> Dictionary:
+	var parsed:Dictionary = JsonHandler.parse('songs/'+ path)
+	if parsed.get('song', '') is Dictionary:
+		parsed = parsed.song
+	return parsed
 
 ## LUA OBJECTS
 class LuaSprite extends Sprite2D:

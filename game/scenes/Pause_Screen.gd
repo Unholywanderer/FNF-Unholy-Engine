@@ -1,16 +1,16 @@
 extends Node2D
 
 #const OPT_MENU = preload('res://game/scenes/menus/options_menu.tscn')
-var this = Game.scene
+var this:Node = Game.scene
+var prev_song:String = ''
 @export var option_list:PackedStringArray = ['Resume', 'Restart Song', 'Change Difficulty', 'Options', 'Exit To Menu']
-var options = []
+var options:Array[Alphabet] = []
 var cur_option:int = 0
 var in_diff:bool = false:
 	set(dif):
 		if dif != in_diff:
 			toggle_diff_select(dif)
 		in_diff = dif
-
 
 var diffs:PackedStringArray = JsonHandler.song_diffs
 var break_text:Array[String] = [
@@ -19,7 +19,9 @@ var break_text:Array[String] = [
 	'pissing and shitting', 'who up straight up "funkin" it and by "it" i mean; the friday'
 ]
 func _ready() -> void:
-	Discord.change_presence('Paused '+ this.SONG.song +' - '+ JsonHandler.cur_diff.to_upper(), break_text.pick_random())
+#	Audio.toggle_all_sounds()
+	prev_song = this.SONG.song
+	DiscordRPC.change_presence('Paused '+ prev_song +' - '+ JsonHandler.cur_diff.to_upper(), break_text.pick_random())
 	Conductor.paused = true
 
 	$SongName.text = JsonHandler.SONG.song
@@ -34,17 +36,22 @@ func _ready() -> void:
 	$Time.modulate.a = 0
 	create_tween().tween_property($Time, 'modulate:a', 1, 0.3).set_delay(0.4)
 
-	$Balled.text = 'Blueballed: '+ str(Game.persist['deaths'])
+	$Balled.text = 'Blueballed: '+ str(Game.deaths)
 	$Balled.modulate.a = 0
 	create_tween().tween_property($Balled, 'modulate:a', 1, 0.3).set_delay(0.9)
 
-	Audio.play_music('skins/%s/breakfast' % this.cur_skin, true, 0)
+	var lol:String = 'skins/%s/breakfast' % this.cur_skin
+	if Util.rand_bool(10): lol = 'stillAlive'
+	Audio.play_music(lol, true, 0)
 
 	create_tween().tween_property(Audio, 'volume', 0.7, 20).set_delay(1)
 
 	$BG.modulate.a = 0
 	var twen = create_tween()
 	twen.tween_property($BG, 'modulate:a', 0.6, 0.4).set_trans(Tween.TRANS_CIRC).set_ease(Tween.EASE_OUT)
+
+	if JsonHandler.parse_type == 'v_slice':
+		diffs = JsonHandler.META.playData.get('difficulties', JsonHandler.base_diffs)
 	if diffs.size() == 1: option_list.remove_at(2)
 	for i in option_list.size():
 		make_option(option_list[i], i)
@@ -61,9 +68,9 @@ func _process(_delta:float) -> void:
 			in_diff = diffs.has(choice.to_lower())
 			if !in_diff: return
 
-			var path = 'res://assets/songs/'+ Util.format_str(this.SONG.song) +'/charts/'
+			var path:String = 'res://assets/songs/'+ Util.format_str(prev_song) +'/charts/'
 			if ResourceLoader.exists(path + choice +'.json') or JsonHandler.SONG.notes.has(choice.to_lower()):
-				JsonHandler.parse_song(this.SONG.song, choice)
+				JsonHandler.parse_song(prev_song, choice, JsonHandler.song_variant)
 				close()
 				Conductor.reset()
 				Game.reset_scene()

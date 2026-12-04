@@ -1,29 +1,130 @@
 [gd_scene format=3 uid="uid://deksi37bicvb3"]
 
-[ext_resource type="Script" uid="uid://dt4t8ibp485bx" path="res://game/scenes/debug/Charting_Scene.gd" id="1_li1ut"]
+[ext_resource type="Script" uid="uid://dt4t8ibp485bx" path="res://game/scenes/debug/ChartingScene.gd" id="1_li1ut"]
 [ext_resource type="Texture2D" uid="uid://c2r5ulxx1lb0t" path="res://assets/images/menuDark.png" id="2_g7jes"]
 [ext_resource type="PackedScene" uid="uid://cxm5dlppp62td" path="res://game/objects/charting/chart_line.tscn" id="3_nef5n"]
-[ext_resource type="Theme" uid="uid://bbjl6c1muuuvf" path="res://assets/data/skins/MinimalUI.tres" id="5_7uqx1"]
+[ext_resource type="Theme" uid="uid://bbjl6c1muuuvf" path="res://game/resources/themes/MinimalUI/MinimalUI.tres" id="5_7uqx1"]
 [ext_resource type="FontFile" uid="uid://dnssbi7hjccim" path="res://assets/fonts/vcr.ttf" id="5_85d4d"]
 [ext_resource type="PackedScene" uid="uid://wcwdtmwuvcvy" path="res://game/objects/charting/tab_Chart.tscn" id="5_s5ygp"]
 [ext_resource type="PackedScene" uid="uid://crkjoido6ywl4" path="res://game/objects/charting/tab_Events.tscn" id="6_b5b73"]
 [ext_resource type="PackedScene" uid="uid://c1grjonp1kg71" path="res://game/objects/charting/tab_Notes.tscn" id="7_p04ox"]
 [ext_resource type="PackedScene" uid="uid://olqp78f66slw" path="res://game/objects/charting/tab_Section.tscn" id="8_dlht4"]
 [ext_resource type="PackedScene" uid="uid://dy6ra5sr6shul" path="res://game/objects/charting/tab_Song.tscn" id="9_hxyvv"]
+[ext_resource type="PackedScene" uid="uid://dx2obsibqnub2" path="res://game/objects/confirmation_popup.tscn" id="11_7uqx1"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_omfdg"]
-bg_color = Color(0.152941, 0.152941, 0.152941, 0.921569)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vv33y"]
+bg_color = Color(0.40069774, 0.40069774, 0.40069768, 1)
+border_width_left = 2
+border_width_top = 4
+border_width_right = 2
+border_color = Color(0.15487596, 0.154876, 0.15487587, 1)
+border_blend = true
+corner_radius_top_left = 6
+corner_radius_top_right = 6
 
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_irmsa"]
-color = Color(0.0962048, 0.0962047, 0.0962047, 1)
-grow_begin = 0.0
-grow_end = 0.0
-thickness = 14
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2svxt"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k3tuf"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fpv51"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.099985994, 0.099985994, 0.099985994, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.38170326, 0.38170323, 0.38170323, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wtymn"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.15127608, 0.15127608, 0.15127608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.6872149, 0.68721503, 0.6872149, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wpk45"]
+bg_color = Color(0.17283267, 0.17283267, 0.17283258, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+expand_margin_top = 4.0
+expand_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7uqx1"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+expand_margin_top = 4.0
+expand_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hhfsi"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+expand_margin_top = 4.0
 expand_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_irmsa"]
+bg_color = Color(0.103743516, 0.103743546, 0.10374347, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="LabelSettings" id="LabelSettings_irmsa"]
+font = ExtResource("5_85d4d")
+font_size = 25
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="GDScript" id="GDScript_7uqx1"]
+resource_name = "ChartFileDialogue"
+script/source = "extends FileDialog
+
+func popup_type(info:String = 'Hey', kind:String = 'dir') -> void:
+	title = info
+	match kind.to_lower().strip_edges():
+		'dir': file_mode = FileDialog.FILE_MODE_OPEN_DIR
+		'file': file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	popup_centered()
+"
 
 [node name="Charting_Scene" type="Node2D" unique_id=1858404945]
 script = ExtResource("1_li1ut")
@@ -35,7 +136,7 @@ texture = ExtResource("2_g7jes")
 [node name="Notes" type="Node2D" parent="." unique_id=376548851]
 
 [node name="ChartLine" parent="." unique_id=2008567642 instance=ExtResource("3_nef5n")]
-position = Vector2(390, 320)
+position = Vector2(230, 320)
 
 [node name="Cam" type="Camera2D" parent="." unique_id=1380809085]
 position = Vector2(640, 360)
@@ -44,11 +145,18 @@ position = Vector2(640, 360)
 
 [node name="Funkers" type="Node2D" parent="ChartUI" unique_id=433262736]
 
+[node name="MiniStage" type="Panel" parent="ChartUI/Funkers" unique_id=1137800873]
+offset_left = 10.0
+offset_top = 675.0
+offset_right = 315.0
+offset_bottom = 730.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vv33y")
+
 [node name="WaveformToggle" type="OptionButton" parent="ChartUI" unique_id=485085985]
-offset_left = 1009.0
-offset_top = 284.0
-offset_right = 1215.0
-offset_bottom = 315.0
+offset_left = 1040.0
+offset_top = 140.0
+offset_right = 1246.0
+offset_bottom = 171.0
 focus_mode = 0
 alignment = 1
 selected = 0
@@ -56,148 +164,81 @@ item_count = 1
 popup/item_0/text = "None"
 popup/item_0/id = 0
 
-[node name="Info" type="Label" parent="ChartUI" unique_id=1860893881]
-offset_left = 840.0
-offset_top = 75.0
-offset_right = 1222.0
-offset_bottom = 197.0
-theme_override_fonts/font = ExtResource("5_85d4d")
-theme_override_font_sizes/font_size = 25
-text = "Beat: %s
-Step: %s
-Sect: %s
-
-Snap: 16th"
-
-[node name="Buttons" type="Control" parent="ChartUI" unique_id=1752741198]
+[node name="FileButtons" type="Control" parent="ChartUI" unique_id=1752741198]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 980.0
-offset_right = 1280.0
-offset_bottom = 31.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 310.0
+offset_bottom = 256.0
 theme = ExtResource("5_7uqx1")
 
-[node name="View" type="Button" parent="ChartUI/Buttons" unique_id=1426377627]
+[node name="File" type="MenuButton" parent="ChartUI/FileButtons" unique_id=1276825979]
 layout_mode = 0
 offset_right = 100.0
 offset_bottom = 30.0
-text = "View"
+text = "File"
+flat = false
+item_count = 5
+popup/item_0/text = "New Chart"
+popup/item_0/id = 0
+popup/item_1/text = "Save Chart"
+popup/item_1/id = 1
+popup/item_2/text = "Save Events"
+popup/item_2/id = 2
+popup/item_3/text = "Refresh Chart"
+popup/item_3/id = 3
+popup/item_4/text = "Open Chart"
+popup/item_4/id = 4
 
-[node name="Menu" type="Control" parent="ChartUI/Buttons/View" unique_id=1531958189]
-visible = false
-show_behind_parent = true
-clip_contents = true
-anchors_preset = 0
-offset_top = 30.0
-offset_right = 100.0
-offset_bottom = 225.0
-
-[node name="BG" type="ColorRect" parent="ChartUI/Buttons/View/Menu" unique_id=1590287655]
-visible = false
-layout_mode = 0
-offset_top = -31.0
-offset_right = 100.0
-offset_bottom = 229.0
-color = Color(0.11858138, 0.11858138, 0.11858138, 1)
-
-[node name="BoysToggle" type="Button" parent="ChartUI/Buttons/View/Menu" unique_id=2011635946]
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 30.0
-focus_mode = 0
-text = "Funky Boys"
-
-[node name="GridToggle" type="Button" parent="ChartUI/Buttons/View/Menu" unique_id=1641246484]
-layout_mode = 0
-offset_top = 30.0
-offset_right = 100.0
-offset_bottom = 60.0
-focus_mode = 0
-text = "Chart Grid"
-
-[node name="Waveform" type="OptionButton" parent="ChartUI/Buttons/View/Menu" unique_id=265860842]
-layout_mode = 0
-offset_top = 60.0
-offset_right = 100.0
-offset_bottom = 90.0
-focus_mode = 0
-alignment = 1
-selected = 0
-item_count = 2
-popup/item_0/text = "Waveform"
-popup/item_0/id = 1
-popup/item_0/separator = true
-popup/item_1/text = "None"
-popup/item_1/id = 0
-
-[node name="Data" type="Button" parent="ChartUI/Buttons" unique_id=1734894602]
+[node name="Data" type="MenuButton" parent="ChartUI/FileButtons" unique_id=1641246259]
 layout_mode = 0
 offset_left = 100.0
 offset_right = 200.0
 offset_bottom = 30.0
 text = "Data"
+flat = false
+item_count = 5
+popup/item_0/text = "Convert To..."
+popup/item_0/id = 0
+popup/item_1/text = "Clear Notes"
+popup/item_1/id = 1
+popup/item_2/text = "Clear Events"
+popup/item_2/id = 2
+popup/item_3/text = "Clear All"
+popup/item_3/id = 3
+popup/item_4/text = "Update Notes"
+popup/item_4/id = 4
 
-[node name="Menu" type="Control" parent="ChartUI/Buttons/Data" unique_id=1734175887]
-visible = false
-show_behind_parent = true
-clip_contents = true
-anchors_preset = 0
-offset_top = 30.0
-offset_right = 100.0
-offset_bottom = 225.0
-mouse_default_cursor_shape = 2
-
-[node name="BG" type="ColorRect" parent="ChartUI/Buttons/Data/Menu" unique_id=659629297]
-visible = false
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 230.0
-color = Color(0.11858138, 0.11858138, 0.11858138, 1)
-
-[node name="TypeChange" type="Button" parent="ChartUI/Buttons/Data/Menu" unique_id=2004048242]
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 30.0
-focus_mode = 0
-text = "Chart Type..."
-
-[node name="Edit" type="Button" parent="ChartUI/Buttons" unique_id=493905106]
+[node name="View" type="MenuButton" parent="ChartUI/FileButtons" unique_id=2062317659]
 layout_mode = 0
 offset_left = 200.0
 offset_right = 300.0
 offset_bottom = 30.0
-text = "Edit"
-
-[node name="Menu" type="Control" parent="ChartUI/Buttons/Edit" unique_id=1321528904]
-visible = false
-show_behind_parent = true
-clip_contents = true
-anchors_preset = 0
-offset_top = 30.0
-offset_right = 100.0
-offset_bottom = 225.0
-
-[node name="BG" type="ColorRect" parent="ChartUI/Buttons/Edit/Menu" unique_id=399682693]
-visible = false
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 230.0
-color = Color(0.11858138, 0.11858138, 0.11858138, 1)
-
-[node name="Convert" type="Button" parent="ChartUI/Buttons/Edit/Menu" unique_id=1380813364]
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 30.0
-focus_mode = 0
-text = "Convert..."
+text = "View"
+flat = false
+item_count = 3
+popup/item_0/text = "Funky Boys"
+popup/item_0/checkable = 1
+popup/item_0/checked = true
+popup/item_0/id = 0
+popup/item_1/text = "Waveform..."
+popup/item_1/id = 1
+popup/item_2/text = "Toggle Chart Grid"
+popup/item_2/checkable = 1
+popup/item_2/checked = true
+popup/item_2/id = 2
 
 [node name="Tabs" type="TabContainer" parent="ChartUI" unique_id=1266991699]
-offset_left = 850.0
-offset_top = 348.0
-offset_right = 1230.0
-offset_bottom = 679.0
+offset_left = 880.0
+offset_top = 205.0
+offset_right = 1270.0
+offset_bottom = 540.0
 theme = ExtResource("5_7uqx1")
-theme_override_styles/panel = SubResource("StyleBoxFlat_omfdg")
+theme_override_styles/panel = SubResource("StyleBoxFlat_2svxt")
+theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_k3tuf")
+theme_override_styles/tab_hovered = SubResource("StyleBoxFlat_fpv51")
+theme_override_styles/tab_selected = SubResource("StyleBoxFlat_wtymn")
 tab_alignment = 1
 current_tab = 0
 tab_focus_mode = 0
@@ -225,39 +266,100 @@ visible = false
 layout_mode = 2
 
 [node name="SongProgress" type="HSlider" parent="ChartUI" unique_id=227592531]
-offset_top = 692.0
-offset_right = 1280.0
-offset_bottom = 734.0
+offset_left = 820.0
+offset_top = 670.0
+offset_right = 1257.0
+offset_bottom = 712.0
 focus_mode = 0
 mouse_default_cursor_shape = 15
-theme_override_styles/slider = SubResource("StyleBoxLine_irmsa")
+theme_override_styles/slider = SubResource("StyleBoxFlat_wpk45")
 theme_override_styles/grabber_area = SubResource("StyleBoxFlat_7uqx1")
 theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_hhfsi")
 step = 0.0
 value = 50.0
 
+[node name="Panel" type="Panel" parent="ChartUI/SongProgress" unique_id=1008902202]
+show_behind_parent = true
+layout_mode = 0
+offset_left = -15.0
+offset_top = -115.0
+offset_right = 450.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_irmsa")
+
+[node name="Info" type="Label" parent="ChartUI/SongProgress" unique_id=1860893881]
+layout_mode = 0
+offset_left = 5.0
+offset_top = -105.0
+offset_right = 387.0
+offset_bottom = -58.0
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("5_85d4d")
+theme_override_font_sizes/font_size = 25
+text = "Beat: %s
+Step: %s"
+
 [node name="Time" type="Label" parent="ChartUI/SongProgress" unique_id=726722803]
 layout_mode = 0
 offset_left = 5.0
-offset_top = -12.0
-offset_right = 120.0
-offset_bottom = 13.0
+offset_top = -65.0
+offset_right = 155.0
+offset_bottom = 10.0
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("5_85d4d")
 theme_override_font_sizes/font_size = 22
 text = "0:00"
+label_settings = SubResource("LabelSettings_irmsa")
+vertical_alignment = 2
 
 [node name="Length" type="Label" parent="ChartUI/SongProgress" unique_id=1826731880]
 layout_mode = 0
-offset_left = 1160.0
-offset_top = -12.0
-offset_right = 1275.0
-offset_bottom = 13.0
+offset_left = 282.0
+offset_top = -65.0
+offset_right = 432.0
+offset_bottom = 10.0
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("5_85d4d")
 theme_override_font_sizes/font_size = 22
 text = "0:00"
+label_settings = SubResource("LabelSettings_irmsa")
 horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="Window" type="Window" parent="ChartUI" unique_id=410442899]
+oversampling_override = 1.0
+position = Vector2i(560, 36)
+visible = false
+
+[node name="Label" type="Label" parent="ChartUI/Window" unique_id=282324267]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Go my waveforms"
+
+[node name="ConfirmFade" type="ColorRect" parent="ChartUI" unique_id=2039284865]
+visible = false
+show_behind_parent = true
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.0253638, 0.0253638, 0.025363795, 0.47058824)
+
+[node name="Confirm" parent="ChartUI" unique_id=1694506303 instance=ExtResource("11_7uqx1")]
+visible = false
+offset_left = 465.0
+offset_top = 283.0
+offset_right = 815.0
+offset_bottom = 438.0
+
+[node name="FileDialog" type="FileDialog" parent="." unique_id=876047753]
+oversampling_override = 1.0
+initial_position = 1
+mode_overrides_title = false
+access = 2
+filters = PackedStringArray("*.json")
+show_hidden_files = true
+use_native_dialog = true
+script = SubResource("GDScript_7uqx1")
 
 [connection signal="drag_ended" from="ChartUI/SongProgress" to="." method="progress_dragged"]
 [connection signal="drag_started" from="ChartUI/SongProgress" to="." method="progress_drag_start"]

@@ -7,7 +7,7 @@ var cur_option:int = 0
 var in_time:float = 0.0
 
 func _ready():
-	Discord.change_presence('Maining some Menus', 'In the Mainest Menu')
+	DiscordRPC.change_presence('In the Menus', 'Main Menu')
 	Audio.volume = 0.7
 	if Audio.music != 'freakyMenu': Audio.play_music('freakyMenu')
 	for i in menu_sprites.size():

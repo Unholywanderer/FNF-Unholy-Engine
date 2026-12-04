@@ -4,14 +4,14 @@
 [ext_resource type="Texture2D" uid="uid://dop4x3nfiywc2" path="res://assets/images/characters/speakers/abot/BG.png" id="2_k3joh"]
 [ext_resource type="Script" uid="uid://ctnes3nxk1qlt" path="res://game/objects/Atlas.gd" id="2_wr2bp"]
 [ext_resource type="SpriteFrames" path="res://assets/images/characters/speakers/abot/viz.res" id="3_e6bxv"]
-[ext_resource type="Script" uid="uid://dy4vnmv4435ty" path="res://addons/gdanimate-rewrite/animate_atlas.gd" id="3_hgfvl"]
+[ext_resource type="Script" uid="uid://dy4vnmv4435ty" path="res://addons/gdanimate/formats/animate_symbol_library.gd" id="3_hgfvl"]
 [ext_resource type="SpriteFrames" uid="uid://1lw5qm4bp1jj" path="res://assets/images/characters/speakers/abot/abot.res" id="4_42hql"]
-[ext_resource type="Script" uid="uid://dkyyuwqo0dy7q" path="res://addons/gdanimate-rewrite/adobe/adobe_atlas.gd" id="4_n2cwo"]
+[ext_resource type="Script" uid="uid://dkyyuwqo0dy7q" path="res://addons/gdanimate/formats/texture_atlas/atlas.gd" id="4_n2cwo"]
 
-[sub_resource type="Resource" id="Resource_d85hu"]
+[sub_resource type="Resource" id="Resource_wi0ih"]
 script = ExtResource("4_n2cwo")
-folder_path = "res://assets/images/characters/speakers/abot/systemEyes/"
-format = "adobe"
+folder = "res://assets/images/characters/speakers/abot/systemEyes"
+override_enable = false
 metadata/_custom_type_script = "uid://dkyyuwqo0dy7q"
 
 [node name="ABot" type="Node2D" unique_id=1314038491]
@@ -29,9 +29,10 @@ offset_bottom = 286.0
 [node name="Eyes" type="Node2D" parent="." unique_id=1809394342]
 position = Vector2(57, 238)
 script = ExtResource("2_wr2bp")
-symbol = "a bot eyes lookin"
-frame = 15
-atlases = Array[ExtResource("3_hgfvl")]([SubResource("Resource_d85hu")])
+symbol_libraries = Array[ExtResource("3_hgfvl")]([SubResource("Resource_wi0ih")])
+symbol = &"a bot eyes lookin"
+frame = 16
+centered = false
 metadata/_custom_type_script = "uid://ctnes3nxk1qlt"
 
 [node name="VizBG" type="Sprite2D" parent="." unique_id=1929608627]

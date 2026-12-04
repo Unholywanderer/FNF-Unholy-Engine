@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://wcwdtmwuvcvy"]
 
-[node name="Chart" type="Control"]
+[node name="Chart" type="Control" unique_id=1795815469]
 custom_minimum_size = Vector2(380, 300)
 layout_mode = 3
 anchor_right = 0.304
@@ -10,40 +10,43 @@ offset_bottom = -138.48
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ToggleGrid" type="CheckBox" parent="."]
+[node name="Metronome" type="CheckBox" parent="." unique_id=1576995914]
 layout_mode = 0
-offset_left = 215.0
-offset_top = 15.0
-offset_right = 369.0
-offset_bottom = 46.0
-focus_mode = 0
-button_pressed = true
-text = "Show Chart Grid"
-
-[node name="Metronome" type="CheckBox" parent="."]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 15.0
-offset_right = 180.0
-offset_bottom = 46.0
+offset_left = 11.0
+offset_top = 85.0
+offset_right = 181.0
+offset_bottom = 116.0
 focus_mode = 0
 text = "Metronome
 "
 
-[node name="HitsoundsL" type="CheckBox" parent="."]
+[node name="Beat" type="SpinBox" parent="Metronome" unique_id=1992180110]
+layout_mode = 0
+offset_left = 170.0
+offset_right = 320.0
+offset_bottom = 31.0
+min_value = 1.0
+max_value = 16.0
+value = 4.0
+rounded = true
+update_on_text_changed = true
+prefix = "Every"
+suffix = "Step"
+
+[node name="HitsoundsL" type="CheckBox" parent="." unique_id=97343829]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 50.0
+offset_top = 15.0
 offset_right = 186.0
-offset_bottom = 81.0
+offset_bottom = 46.0
 focus_mode = 0
 text = "Hitsound (L.)"
 
-[node name="Vol" type="SpinBox" parent="HitsoundsL"]
+[node name="Vol" type="SpinBox" parent="HitsoundsL" unique_id=1152007599]
 layout_mode = 0
-offset_left = 200.0
+offset_left = 171.0
 offset_top = 1.0
-offset_right = 283.063
+offset_right = 257.5
 offset_bottom = 32.0
 mouse_filter = 2
 max_value = 3.0
@@ -51,27 +54,27 @@ step = 0.1
 value = 0.4
 update_on_text_changed = true
 
-[node name="HitsoundsR" type="CheckBox" parent="."]
+[node name="HitsoundsR" type="CheckBox" parent="." unique_id=1828837820]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 85.0
+offset_top = 50.0
 offset_right = 196.0
-offset_bottom = 116.0
+offset_bottom = 81.0
 focus_mode = 0
 text = "Hitsound (R.)"
 
-[node name="Vol" type="SpinBox" parent="HitsoundsR"]
+[node name="Vol" type="SpinBox" parent="HitsoundsR" unique_id=702788845]
 layout_mode = 0
-offset_left = 200.0
+offset_left = 171.0
 offset_top = 1.0
-offset_right = 283.063
+offset_right = 257.5
 offset_bottom = 32.0
 max_value = 3.0
 step = 0.1
 value = 0.4
 update_on_text_changed = true
 
-[node name="Inst" type="CheckBox" parent="."]
+[node name="Inst" type="CheckBox" parent="." unique_id=206328771]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 171.0
@@ -81,7 +84,7 @@ focus_mode = 0
 button_pressed = true
 text = "Play Inst"
 
-[node name="Vol" type="HSlider" parent="Inst"]
+[node name="Vol" type="HSlider" parent="Inst" unique_id=259476307]
 layout_mode = 0
 offset_left = 170.0
 offset_top = 7.0
@@ -92,8 +95,10 @@ focus_mode = 0
 max_value = 2.0
 step = 0.1
 value = 0.5
+tick_count = 5
+ticks_position = 2
 
-[node name="Voices" type="CheckBox" parent="."]
+[node name="Voices" type="CheckBox" parent="." unique_id=1067683834]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 211.0
@@ -103,7 +108,7 @@ focus_mode = 0
 button_pressed = true
 text = "Play Voices"
 
-[node name="Vol" type="HSlider" parent="Voices"]
+[node name="Vol" type="HSlider" parent="Voices" unique_id=1314346419]
 layout_mode = 0
 offset_left = 170.0
 offset_top = 9.0
@@ -114,8 +119,10 @@ focus_mode = 0
 max_value = 2.0
 step = 0.1
 value = 0.7
+tick_count = 5
+ticks_position = 2
 
-[node name="VoicesOpp" type="CheckBox" parent="."]
+[node name="VoicesOpp" type="CheckBox" parent="." unique_id=1413986494]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 251.0
@@ -125,7 +132,7 @@ focus_mode = 0
 button_pressed = true
 text = "Play Opp Voices"
 
-[node name="Vol" type="HSlider" parent="VoicesOpp"]
+[node name="Vol" type="HSlider" parent="VoicesOpp" unique_id=45556490]
 layout_mode = 0
 offset_left = 170.0
 offset_top = 7.0
@@ -136,8 +143,10 @@ focus_mode = 0
 max_value = 2.0
 step = 0.1
 value = 0.7
+tick_count = 5
+ticks_position = 2
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=851626544]
 layout_mode = 0
 offset_left = 221.0
 offset_top = 131.0

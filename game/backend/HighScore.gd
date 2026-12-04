@@ -2,7 +2,7 @@ extends Node
 
 var song_scores:ConfigFile = ConfigFile.new()
 const PASSWORD = 'am i am?' # kinda like a version control, if changed, will delete data and start anew
-const DEFAULT_DATA = [0, 0, 0, 'N/A', 0] # score, accuracy, misses, FC, last combo
+const DEFAULT_DATA = [0, 0, 0, 'N/A', 0, '?'] # score, accuracy, misses, grade, highest combo, FC
 const DEFAULT_LAYOUT = {
 	'easy' = DEFAULT_DATA,
 	'normal' = DEFAULT_DATA,
@@ -12,8 +12,7 @@ const DEFAULT_LAYOUT = {
 # high scores wont all save at once now
 # it will only save once you actually play and beat the song
 func _ready() -> void:
-	var save_check
-	save_check = song_scores.load_encrypted_pass('user://highscores.cfg', PASSWORD) #.load_encrypted_pass('user://highscores.cfg', PASSWORD)
+	var save_check:Error = song_scores.load_encrypted_pass('user://highscores.cfg', PASSWORD)
 	if save_check != OK:
 		if FileAccess.file_exists('user://highscores.cfg'):
 			DirAccess.remove_absolute('user://highscores.cfg')
@@ -24,9 +23,8 @@ func _ready() -> void:
 	#else:
 	#	save_n_load()
 
-func init_save():
-	pass
-
+## Returns a [Dictionary] with the saved data for the specified [param song].
+## [br]If [param diff] is set, it instead returns the single array
 func get_data(song:String, diff:String = ''):
 	var data = song_scores.get_value(get_section(), Util.format_str(song), DEFAULT_LAYOUT)
 	if !diff.is_empty():
@@ -34,7 +32,7 @@ func get_data(song:String, diff:String = ''):
 		data = data[diff] if data.has(diff) else DEFAULT_DATA
 	return data
 
-func get_score(song:String, diff:String = JsonHandler.cur_diff): # just need the score, for readability
+func get_score(song:String, diff:String = JsonHandler.cur_diff) -> int: # just need the score, for readability
 	return get_data(song, diff)[0]
 
 @warning_ignore("unused_parameter")
@@ -60,7 +58,7 @@ func compile_data(song_list:Array[String], diff:String = 'hard') -> Array[int]: 
 	return totals
 
 func set_score(song:String, diff:String = 'hard', data:Array = DEFAULT_DATA) -> void:
-	var sec = get_section()
+	var sec:String = get_section()
 	song = Util.format_str(song)
 	diff = diff.to_lower()
 	if !song_scores.has_section_key(sec, song):
@@ -79,7 +77,7 @@ func set_data(song:String, data:Dictionary = DEFAULT_LAYOUT):
 		add_key(song)
 	song_scores.set_value(sec, song, data)
 
-func clear_score(song:String, diff:String = 'hard', clear_all:bool = false,) -> void:
+func clear_score(song:String, diff:String = 'hard', clear_all:bool = false) -> void:
 	song_scores.load_encrypted_pass('user://highscores.cfg', PASSWORD)
 	var sec = get_section()
 	song = Util.format_str(song)

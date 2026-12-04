@@ -1,15 +1,17 @@
 extends Node2D
 
 var credits:Array[Array] = [
-	['Main Fuckos', 'me me me i worked on this hi helelo!!!'],
-	['Unholywanderer04', 'unholy', 'Main Programmer', \
-		Color.REBECCA_PURPLE, func(): get_tree().quit()],
+	['Main Contributors', 'me me me i worked on this hi helelo!!!'],
+	['Unholywanderer04', 'unholy', 'Main Programmer', Color.REBECCA_PURPLE, func(): get_tree().quit()],
 	['TheConcealedCow', 'cow', 'Artist, Created assets\n(Event Strum/Note, Notif Icons, etc.)', \
 		Color('E0E0E0'), func():
 			$cow.visible = true
 			$cow.play()],
 	['Ashley', 'vi', 'Artist, Created assets\n(Note/Hold Splashes, "Epic!!/Miss" sprites, etc.)', \
 		Color.CYAN, func(): pass],
+
+	['Mae', 'mae', 'Shaders, made some sounds,\nand other utilities/scripts', \
+		Color('FF3B3B'), func(): OS.shell_open('https://bsky.app/profile/mableyea.bsky.social')],
 
 	['People I Stole From', 'i love stealing code'],
 	['Shadow Mario', 'shadow', 'Used chunks of code from Psych and used some spritesheets', \
@@ -29,9 +31,6 @@ var credits:Array[Array] = [
 	['Crowplexus', 'crow', 'Used code from their godot project and some ideas', \
 		Color.DARK_RED, func(): OS.shell_open('https://github.com/crowplexus')],
 
-	['Mae', 'mae', 'Godot ports of base fnf shaders, and some other utilities/scripts', \
-		Color('FF3B3B'), func(): OS.shell_open('https://bsky.app/profile/mableyea.bsky.social')],
-
 	['Maru', 'maru',  'Spritesheets and also code i think', \
 		Color('368AC2'), func(): OS.shell_open('https://www.youtube.com/watch?v=BLqqWorGGz0')],
 
@@ -45,7 +44,7 @@ var credits:Array[Array] = [
 		Color.ORANGE_RED, func(): OS.shell_open('https://gamebanana.com/tools/7763')],
 
 	['Random Fuckheads', 'Who in the world'],
-	['Daniel', 'daniel', 'who the FUCK', \
+	['Daniel', 'daniel', 'who the FUCK',
 		Color('383657'), func(): Prefs.daniel = true],
 	['Kelsay', 'kelsey', 'Random!!\n(icon by withbolognese)',
 		Color('4A6C96'), func(): OS.shell_open('https://youtu.be/ysCO5pHe6GY')],
@@ -55,19 +54,38 @@ var credits:Array[Array] = [
 		Color.HOT_PINK, stupid_fucking_credit_thing],
 	['Riconuts', 'riconuts', 'what the hell',
 		Color.REBECCA_PURPLE, funny],
+	['Mily', 'mily', 'what the what',
+		Color('FF7BF2'),
+		func():
+			Constants.set_temp('flaggy', !Constants.get_temp('flaggy'))
+			var can_flag:bool = Constants.get_temp('flaggy')
+
+			if can_flag:
+				var flag = AnimatedSprite2D.new()
+				flag.sprite_frames = load('res://assets/images/flag.res')
+				DebugInfo.add_child(flag)
+				flag.play()
+				Util.center_obj(flag)
+				OS.shell_open('https://x.com/0_milyy')
+			else:
+				for i in DebugInfo.get_children():
+					if i is not AnimatedSprite2D: continue
+					i.queue_free()
+					break
+			],
 
 	['drew me fnf bfs', 'yeaha babye!!'],
-	['Ashley', 'puta', 'drew a bf i think idk', \
+	['Ashley', 'puta', 'drew a bf i think idk',
 		Color.CYAN, func(): Prefs.femboy = !Prefs.femboy],
-	['Moonlight', 'moonlight', 'drew a bf i think idk', \
+	['Moonlight', 'moonlight', 'drew a bf i think idk',
 		Color.CYAN, func(): pass],
-	['Betty', 'betty', 'madly in love with daniel', \
+	['Betty', 'betty', 'madly in love with daniel',
 		Color.CYAN, func(): pass],
-	['Moro', 'empty', 'something about above average weight female dogs??', \
+	['Moro', 'empty', 'something about above average weight female dogs??',
 		Color.CYAN, func(): pass],
 
 	['this person did nothing', 'planky'],
-	['plank', 'plank',  'made 4 commits', \
+	['plank', 'plank',  'made 4 commits',
 		Color('943DD6'), func(): OS.shell_open('https://en.wikipedia.org/wiki/Homosexuality')],
 
 	['Funkin\' Crew', 'those people, you know them cmon'],
@@ -81,8 +99,10 @@ var credits:Array[Array] = [
 
 var quotes:Dictionary = {
 	'unholywanderer04': ['wee wee whaha yahoo yippee yay!!', 'i am a femboy!1!', 'guh!!!', 'balls', ':AINT_NO_WAY:',
-	'Every single bit of programming in this mod has been implemented via soft-coding in my own personal psych engine fork entitled NightmareVision that I have been developing over the past few years alongside Data5. Working on this mod in my own framework has led to insane developments in said engine and I am
-absolutely astonished with the strides'], # ill end your life with my own hands
+	'Every single bit of programming in this mod has been implemented via soft-coding in my own personal psych
+	 engine fork entitled NightmareVision that I have been developing over the past few years alongside Data5.
+	 Working on this mod in my own framework has led to insane developments in said engine and I am absolutely
+	 astonished with the strides'],
 	'shadow mario': ['WikiHow: How to handle fame'],
 	'zyflx': ['i still dont know what i want my quote to be, i have no ideas', 'i  love boobies'],
 	'rudyrue': ['i make things !!'],
@@ -99,15 +119,16 @@ absolutely astonished with the strides'], # ill end your life with my own hands
 	'doggo': ['✨ The people are watching you'],
 	'riconuts': ['is there space for me or am i too fat 🥺'],
 	'swordcube': ['think fast  think stupid'],
+	'mily': ['Oi eu sou a Mily', 'Have you seen my engine ViroViroIce and Friday Night Larpin\' !!?']
 }
 
 var heading_changes:Array = []
-var cred_group:Array = []
+var credit_list:Array[Credit] = []
 @onready var cred_desc:Label = $CredDesc # my alphabet isnt good enough for this to work good, so
 var cur_select:int = 1 # see if its on 0 it just while loops to death
 
 func _ready():
-	Discord.change_presence('Maining some Menus', 'Checkin Credits')
+	DiscordRPC.change_presence('In the Menus', 'Credits')
 	$cow.animation_finished.connect(func(): $cow.visible = false)
 	for i in credits:
 		if i.size() != 2: continue
@@ -116,7 +137,7 @@ func _ready():
 
 	var actual_i:int = 0
 	for i in credits:
-		var creditee = Credit.new(i, i.size() <= 2)
+		var creditee := Credit.new(i, i.size() <= 2)
 
 		creditee.is_menu = true
 		creditee.screen_offset = 450
@@ -127,45 +148,42 @@ func _ready():
 		add_child(creditee)
 		move_child(creditee, 4)
 		creditee.target_y = actual_i
-		cred_group.append(creditee)
+		credit_list.append(creditee)
 		actual_i += 1
 
-		if creditee.is_header:
-			#creditee.modulate = Color.DIM_GRAY
-			continue
+		if creditee.is_header: continue
 
 		var icon = Icon.new()
 		icon.change_icon(creditee.icon, false, true)
 		creditee.add_child(icon)
 		icon.position = Vector2(creditee.width / 2.0, -(icon.texture.get_height() / 2.0))
-		#icon.follow_spr = tes
 
 	update_selection()
 
 func _process(delta:float) -> void:
 	for i in credits.size():
-		var item:Credit = cred_group[i]
+		var item:Credit = credit_list[i]
 		var alpha:float = (1.0 if i == cur_select else 1.0 - (abs(item.target_y) / 2.0))
 		#if item.is_header: alpha -= 0.15
 		item.modulate.a = lerp(alpha, item.modulate.a, exp(-delta * 5))
 
 func _unhandled_key_input(_event:InputEvent) -> void:
 	if Input.is_action_just_pressed("accept"):
-		cred_group[cur_select].on_press.call()
+		credit_list[cur_select].on_press.call()
 	if Input.is_action_just_pressed("back"):
 		Game.switch_scene('menus/main_menu')
 
 	if Input.is_action_just_pressed('menu_up'): update_selection(-1)
 	if Input.is_action_just_pressed('menu_down'): update_selection(1)
 
-var col_tween
+var col_tween:Tween
 func update_selection(amount:int = 0) -> void:
 	if amount != 0: Audio.play_sound('scrollMenu')
 	cur_select = wrapi(cur_select + amount, 1, credits.size())
 	while credits[cur_select].size() <= 2:
 		cur_select = wrapi(cur_select + amount, 1, credits.size())
 
-	var cur_cred:Credit = cred_group[cur_select]
+	var cur_cred:Credit = credit_list[cur_select]
 
 	for i in heading_changes.size():
 		if cur_select >= heading_changes[i][0]:
@@ -176,17 +194,16 @@ func update_selection(amount:int = 0) -> void:
 	#cred_desc.color = Color.WHITE
 
 	$Quote.text = '"Thank You!"'
-	if quotes.has(cur_cred.creditee.to_lower()):
-		$Quote.text = '"'+ quotes[cur_cred.creditee.to_lower()].pick_random() +'"'
+	var quote_check:String = cur_cred.creditee.to_lower()
+	if quotes.has(quote_check) and !quotes[quote_check].is_empty():
+		$Quote.text = '"'+ quotes[quote_check].pick_random() +'"'
 
 	if col_tween: col_tween.kill()
 	col_tween = create_tween()
 	col_tween.tween_property($BG, 'modulate', cur_cred.bg_color, 0.5)
-	#col_tween.parallel()
-	#col_tween.tween_property($BG2, 'modulate', cur_cred.bg_color, 0.5)
 
 	for i in credits.size():
-		var item = cred_group[i]
+		var item = credit_list[i]
 		item.target_y = i - cur_select
 
 func stupid_fucking_credit_thing() -> void: # god why must i be like this
@@ -218,7 +235,7 @@ func fucking_die() -> void:
 			OS.shell_open('https://github.com/swordcube')
 
 func funny() -> void:
-	for i:Credit in cred_group:
+	for i:Credit in credit_list:
 		if i.icon == 'riconuts':
 			i.get_child(i.get_child_count() - 1).update_scale = false
 			i.get_child(i.get_child_count() - 1).scale.x += 0.1
@@ -234,20 +251,14 @@ class Credit extends Alphabet:
 	var is_header:bool = false
 
 	func _init(cred_info:Array = ['nope'], header:bool = false):
-		creditee = cred_info[0]
 		is_header = header
+		creditee = cred_info[0]
 		var da_size:int = cred_info.size()
-		if da_size > 1: description = cred_info[1]
-			# fuck me
-		if da_size > 1:
-			if header:
-				description = cred_info[1]
-				super(creditee)
-				return
-			else:
-				icon = cred_info[1]
-		if da_size > 2: description = cred_info[2]
-		if da_size > 3: bg_color = cred_info[3]
-		if da_size > 4: on_press = cred_info[4]
+		for i in da_size: # thats better i think
+			match i:
+				1: set('description' if header else 'icon', cred_info[1])
+				2: description = cred_info[2]
+				3: bg_color = cred_info[3]
+				4: on_press = cred_info[4]
 
 		super(creditee)

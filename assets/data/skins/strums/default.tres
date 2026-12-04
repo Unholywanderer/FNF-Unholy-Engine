@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StrumSkin" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/images/skins/default/notes/purple.png" id="1_cgyrc"]
+[ext_resource type="Texture2D" path="res://assets/images/skins/default/notes/blue.png" id="2_cnnnv"]
+[ext_resource type="Texture2D" path="res://assets/images/skins/default/notes/green.png" id="3_icduu"]
+[ext_resource type="Texture2D" path="res://assets/images/skins/default/notes/red.png" id="4_womhp"]
+[ext_resource type="Script" path="res://game/resources/skins/StrumSkin.gd" id="5_aon08"]
+[ext_resource type="SpriteFrames" path="res://assets/images/skins/default/strums.res" id="6_sktri"]
+
+[resource]
+script = ExtResource("5_aon08")
+strum_frames = ExtResource("6_sktri")
+note_sprites = [ExtResource("1_cgyrc"), ExtResource("2_cnnnv"), ExtResource("3_icduu"), ExtResource("4_womhp")]

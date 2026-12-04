@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://cdhwqt8t6xfpp"]
+[gd_scene format=3 uid="uid://cdhwqt8t6xfpp"]
 
 [ext_resource type="Script" uid="uid://cjow6k70i87vg" path="res://game/tools/Sparrow Converter.gd" id="1_ktn7m"]
 [ext_resource type="Texture2D" uid="uid://cpmw74f4madb6" path="res://assets/images/menuDesat.png" id="2_yxgi2"]
@@ -18,26 +18,13 @@ bg_color = Color(0.2, 0.165, 0.227, 0.75)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kjt1g"]
-bg_color = Color(0.137255, 0.101961, 0.164706, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sv6vt"]
+bg_color = Color(0.109804, 0.0823529, 0.129412, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.301961, 0.262745, 0.32549, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-expand_margin_left = 4.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pw4ef"]
-bg_color = Color(0.137255, 0.101961, 0.164706, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.301961, 0.262745, 0.32549, 1)
+border_color = Color(0.266667, 0.227451, 0.286275, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
@@ -57,13 +44,26 @@ corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 expand_margin_left = 4.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sv6vt"]
-bg_color = Color(0.109804, 0.0823529, 0.129412, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pw4ef"]
+bg_color = Color(0.137255, 0.101961, 0.164706, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.266667, 0.227451, 0.286275, 1)
+border_color = Color(0.301961, 0.262745, 0.32549, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kjt1g"]
+bg_color = Color(0.137255, 0.101961, 0.164706, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.301961, 0.262745, 0.32549, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
@@ -94,7 +94,7 @@ outline_color = Color(0.109804, 0.0666667, 0.203922, 1)
 shadow_color = Color(0.0666667, 0.0117647, 0.117647, 0.580392)
 shadow_offset = Vector2(0, 3)
 
-[node name="Sparrow Converter" type="Control"]
+[node name="Sparrow Converter" type="Control" unique_id=1671955417]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -105,11 +105,11 @@ mouse_filter = 2
 script = ExtResource("1_ktn7m")
 metadata/_edit_lock_ = true
 
-[node name="background" type="Sprite2D" parent="."]
+[node name="background" type="Sprite2D" parent="." unique_id=1768538959]
 position = Vector2(640, 360)
 texture = ExtResource("2_yxgi2")
 
-[node name="title" type="Label" parent="."]
+[node name="title" type="Label" parent="." unique_id=1213439376]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -124,7 +124,7 @@ label_settings = SubResource("LabelSettings_cske1")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="panel" type="Panel" parent="."]
+[node name="panel" type="Panel" parent="." unique_id=1697815418]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -136,7 +136,7 @@ grow_vertical = 0
 theme = ExtResource("3_ttos7")
 theme_override_styles/panel = SubResource("StyleBoxFlat_k0cmr")
 
-[node name="convert" type="Button" parent="panel"]
+[node name="convert" type="Button" parent="panel" unique_id=1319302546]
 layout_mode = 0
 offset_left = 815.0
 offset_top = 548.0
@@ -145,7 +145,7 @@ offset_bottom = 612.0
 mouse_default_cursor_shape = 2
 text = "Convert"
 
-[node name="framerate" type="SpinBox" parent="panel"]
+[node name="framerate" type="SpinBox" parent="panel" unique_id=1583352557]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 548.0
@@ -158,34 +158,34 @@ rounded = true
 alignment = 1
 suffix = "FPS"
 
-[node name="looping" type="CheckBox" parent="panel"]
+[node name="looping" type="CheckBox" parent="panel" unique_id=1848040369]
 layout_mode = 0
 offset_left = 204.0
 offset_top = 548.0
 offset_right = 328.0
 offset_bottom = 612.0
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_kjt1g")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pw4ef")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_7s37j")
 theme_override_styles/normal = SubResource("StyleBoxFlat_sv6vt")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_7s37j")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pw4ef")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_kjt1g")
 text = "Looping"
 alignment = 1
 
-[node name="offsets" type="CheckBox" parent="panel"]
+[node name="offsets" type="CheckBox" parent="panel" unique_id=1650563007]
 layout_mode = 0
 offset_left = 364.0
 offset_top = 548.0
 offset_right = 488.0
 offset_bottom = 612.0
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_kjt1g")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pw4ef")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_7s37j")
 theme_override_styles/normal = SubResource("StyleBoxFlat_sv6vt")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_7s37j")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pw4ef")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_kjt1g")
 button_pressed = true
 text = "Offsets"
 alignment = 1
 
-[node name="pick" type="Button" parent="panel"]
+[node name="pick" type="Button" parent="panel" unique_id=312905773]
 layout_mode = 0
 offset_left = 817.0
 offset_top = 468.0
@@ -194,7 +194,7 @@ offset_bottom = 532.0
 mouse_default_cursor_shape = 2
 text = "Pick Spritesheet"
 
-[node name="file" type="Label" parent="panel"]
+[node name="file" type="Label" parent="panel" unique_id=1433951580]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
@@ -210,7 +210,7 @@ text = "N / A"
 label_settings = SubResource("LabelSettings_jwy14")
 vertical_alignment = 1
 
-[node name="status" type="Label" parent="panel"]
+[node name="status" type="Label" parent="panel" unique_id=2007062834]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
@@ -226,7 +226,7 @@ text = "Not started yet"
 label_settings = SubResource("LabelSettings_0bndx")
 vertical_alignment = 1
 
-[node name="file_dialog" type="FileDialog" parent="."]
+[node name="file_dialog" type="FileDialog" parent="." unique_id=1736912231]
 title = "Open a Spritesheet"
 initial_position = 1
 size = Vector2i(640, 480)

@@ -13,13 +13,14 @@ func _ready():
 
 	bg_freaks.position = Vector2(-100, 190)
 	bg_freaks.scale *= Vector2(6, 6)
-	if JsonHandler.SONG.song.to_lower().contains('roses'): bg_freaks.swapped = true
-
-	bg_freaks.dance() #update their animation, then stop
-	bg_freaks.stop()
 	add_child(bg_freaks)
 
-func beat_hit(beat:int):
+func post_ready() -> void:
+	bg_freaks.swapped = dad.cur_char.ends_with('angry')
+	bg_freaks.dance() #update their animation, then stop
+	bg_freaks.stop()
+
+func beat_hit(_beat:int):
 	bg_freaks.dance()
 
 class BGFreaks extends AnimatedSprite2D:

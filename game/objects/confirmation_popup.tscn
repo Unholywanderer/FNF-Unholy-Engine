@@ -1,0 +1,97 @@
+[gd_scene format=3 uid="uid://dx2obsibqnub2"]
+
+[ext_resource type="Theme" uid="uid://bbjl6c1muuuvf" path="res://game/resources/themes/MinimalUI/MinimalUI.tres" id="1_bjrac"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m1ups"]
+bg_color = Color(0.103743516, 0.103743546, 0.10374347, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="GDScript" id="GDScript_m1ups"]
+resource_name = "ConfirmationPopUp"
+script/source = "extends Panel
+
+var on_finish:Callable = toggle
+var popped_up:bool = false
+@onready var accept:Button = $Accept
+@onready var decline:Button = $Decline
+
+@export var text:String = '':
+	set(new_text):
+		$Label.text = new_text
+		text = new_text
+
+func add_event(on_accept:Callable, on_decline:Callable = toggle, reset:bool = true) -> void:
+	if reset:
+		for butt:Button in [accept, decline, $Maybe]: # remove previous events from both buttons
+			var prev:Array = butt.pressed.get_connections()
+			if prev.is_empty(): continue
+			for con:Dictionary in prev: butt.pressed.disconnect(con.callable)
+	if on_accept: accept.pressed.connect(on_accept)
+	if on_decline: decline.pressed.connect(on_decline)
+	$Maybe.pressed.connect(on_accept if Util.rand_bool(50) else on_decline)
+
+func toggle() -> void:
+	var le_scales:Array[Vector2] = [Vector2.ONE, Vector2.ZERO]
+	if popped_up: le_scales.reverse()
+	else: show()
+	var lol = Util.quick_tween(self, 'scale', le_scales[0], 0.3, 'circ', 'inout').from(le_scales[1])
+	if popped_up: lol.finished.connect(hide)
+	popped_up = !popped_up
+"
+
+[node name="ConfirmationPopUp" type="Panel" unique_id=1694506303]
+show_behind_parent = true
+offset_right = 350.0
+offset_bottom = 155.0
+pivot_offset = Vector2(175, 77)
+mouse_filter = 2
+theme = ExtResource("1_bjrac")
+theme_override_styles/panel = SubResource("StyleBoxFlat_m1ups")
+script = SubResource("GDScript_m1ups")
+
+[node name="Label" type="Label" parent="." unique_id=44848393]
+custom_maximum_size = Vector2(325, 67)
+layout_mode = 0
+offset_left = 13.0
+offset_top = 10.0
+offset_right = 338.0
+offset_bottom = 77.0
+text = "Are you sure you want to do thing bro"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Accept" type="Button" parent="." unique_id=1471710817]
+modulate = Color(0.9639762, 0.9362209, 0.29951698, 1)
+layout_mode = 0
+offset_left = 30.0
+offset_top = 105.0
+offset_right = 140.0
+offset_bottom = 136.0
+text = "Absolutely"
+
+[node name="Decline" type="Button" parent="." unique_id=430700867]
+modulate = Color(0, 1, 0.51584375, 1)
+layout_mode = 0
+offset_left = 210.0
+offset_top = 105.0
+offset_right = 322.0
+offset_bottom = 136.0
+text = "No"
+
+[node name="Maybe" type="Button" parent="." unique_id=979454047]
+modulate = Color(0.47788018, 0.47788012, 0.47788012, 1)
+layout_mode = 0
+offset_left = 141.0
+offset_top = 105.0
+offset_right = 209.0
+offset_bottom = 136.0
+text = "Maybe"

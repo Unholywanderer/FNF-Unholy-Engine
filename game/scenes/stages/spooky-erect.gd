@@ -15,7 +15,7 @@ func post_ready():
 	var light_alts = ['gf', 'spooky', 'bf']
 	var le_fucks = [SONG.gfVersion, SONG.player2, SONG.player1]
 	for i in light_alts.size():
-		if JsonHandler.get_character(le_fucks[i].replace('-dark', '')):
+		if JsonHandler.parse_char(le_fucks[i].replace('-dark', '')):
 			light_alts[i] = le_fucks[i].replace('-dark', '')
 
 	other_gf = Character.new(gf_pos, light_alts[0])

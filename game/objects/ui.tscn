@@ -1,12 +1,12 @@
-[gd_scene load_steps=12 format=3 uid="uid://c0w7bffyud3s7"]
+[gd_scene format=3 uid="uid://c0w7bffyud3s7"]
 
 [ext_resource type="Script" uid="uid://ccbusjji41o3e" path="res://game/objects/UI.gd" id="1_sa7x1"]
-[ext_resource type="PackedScene" uid="uid://cj2ryjlbhxh8b" path="res://game/objects/ui/strum_line.tscn" id="2_fxgad"]
-[ext_resource type="Texture2D" uid="uid://cggo31fhlo02s" path="res://assets/images/ui/skins/default/auto.png" id="4_1wnqx"]
-[ext_resource type="Texture2D" uid="uid://bfobu48eo2lq2" path="res://assets/images/ui/skins/default/auto_back.png" id="4_ph8qy"]
-[ext_resource type="Texture2D" uid="uid://dg8gbgspjbm8j" path="res://assets/images/ui/skins/default/practice.png" id="6_fqqsn"]
+[ext_resource type="PackedScene" uid="uid://cj2ryjlbhxh8b" path="res://game/objects/ui/strumline.tscn" id="2_fxgad"]
+[ext_resource type="Texture2D" uid="uid://cggo31fhlo02s" path="res://assets/images/skins/default/auto.png" id="4_1wnqx"]
+[ext_resource type="Texture2D" uid="uid://bfobu48eo2lq2" path="res://assets/images/skins/default/auto_back.png" id="4_ph8qy"]
+[ext_resource type="Texture2D" uid="uid://dg8gbgspjbm8j" path="res://assets/images/skins/default/practice.png" id="6_fqqsn"]
 [ext_resource type="PackedScene" uid="uid://btb8naqubifyk" path="res://game/objects/ui/health_bar.tscn" id="7_e1wxe"]
-[ext_resource type="Texture2D" uid="uid://cqyoymkqgy4le" path="res://assets/images/ui/skins/default/practice_back.png" id="7_p16uu"]
+[ext_resource type="Texture2D" uid="uid://cqyoymkqgy4le" path="res://assets/images/skins/default/practice_back.png" id="7_p16uu"]
 [ext_resource type="FontFile" uid="uid://dnssbi7hjccim" path="res://assets/fonts/vcr.ttf" id="8_1567e"]
 [ext_resource type="Script" uid="uid://ba5ivc6samb40" path="res://game/objects/ui/Icon.gd" id="8_ojola"]
 [ext_resource type="PackedScene" uid="uid://u1iupwbqo2o" path="res://game/objects/ui/radial_bar.tscn" id="10_oqvlv"]
@@ -17,12 +17,22 @@ font_size = 40
 outline_size = 9
 outline_color = Color(0, 0, 0, 1)
 
-[node name="UI" type="CanvasLayer"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oqvlv"]
+bg_color = Color(0.16206557, 0.1620656, 0.16206548, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0, 0, 0, 1)
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="UI" type="CanvasLayer" unique_id=1552647779]
 script = ExtResource("1_sa7x1")
 
-[node name="Back" type="Node2D" parent="."]
+[node name="Back" type="Node2D" parent="." unique_id=1103868860]
 
-[node name="HealthBar" parent="." instance=ExtResource("7_e1wxe")]
+[node name="HealthBar" parent="." unique_id=1702612578 instance=ExtResource("7_e1wxe")]
 anchor_left = 0.265
 anchor_top = 0.862
 anchor_right = 0.735
@@ -33,41 +43,41 @@ offset_right = -4.80005
 offset_bottom = -3.35999
 metadata/_edit_lock_ = true
 
-[node name="IconP1" type="Sprite2D" parent="HealthBar" node_paths=PackedStringArray("follow_spr")]
+[node name="IconP1" type="Sprite2D" parent="HealthBar" unique_id=1766771865 node_paths=PackedStringArray("follow_spr")]
 position = Vector2(345, 0)
 script = ExtResource("8_ojola")
 follow_spr = NodePath("..")
 
-[node name="IconP2" type="Sprite2D" parent="HealthBar" node_paths=PackedStringArray("follow_spr")]
+[node name="IconP2" type="Sprite2D" parent="HealthBar" unique_id=1495105517 node_paths=PackedStringArray("follow_spr")]
 position = Vector2(256, 0)
 script = ExtResource("8_ojola")
 follow_spr = NodePath("..")
 
-[node name="MarkBG" type="Sprite2D" parent="HealthBar"]
+[node name="MarkBG" type="Sprite2D" parent="HealthBar" unique_id=1258401526]
 visible = false
 show_behind_parent = true
 position = Vector2(613, -5.00012)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("4_ph8qy")
 
-[node name="Mark" type="Sprite2D" parent="HealthBar"]
+[node name="Mark" type="Sprite2D" parent="HealthBar" unique_id=2090547186]
 visible = false
 position = Vector2(613, -22.0001)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("4_1wnqx")
 
-[node name="Practice" type="Sprite2D" parent="."]
+[node name="Practice" type="Sprite2D" parent="." unique_id=385431367]
 visible = false
 position = Vector2(1179, 628)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("6_fqqsn")
 
-[node name="PracticeBG" type="Sprite2D" parent="Practice"]
+[node name="PracticeBG" type="Sprite2D" parent="Practice" unique_id=2105698931]
 show_behind_parent = true
 position = Vector2(0, -17.5)
 texture = ExtResource("7_p16uu")
 
-[node name="TimeCirc" parent="." instance=ExtResource("10_oqvlv")]
+[node name="TimeCirc" parent="." unique_id=1331414821 instance=ExtResource("10_oqvlv")]
 offset_left = 591.25
 offset_top = 55.0
 offset_right = -688.75
@@ -76,18 +86,19 @@ scale = Vector2(0.5, 0.5)
 bg_color = Color(0, 0, 0.735357, 1)
 fill_color = Color(0.5370987, 0.735357, 0.9776916, 1)
 
-[node name="Song" type="Label" parent="TimeCirc"]
+[node name="Song" type="Label" parent="TimeCirc" unique_id=1806963834]
 layout_mode = 0
-offset_left = -168.5
-offset_top = 48.33333
-offset_right = 361.5
-offset_bottom = 84.33333
+offset_left = -167.0
+offset_top = 36.0
+offset_right = 363.0
+offset_bottom = 101.66667
 text = "None"
 label_settings = SubResource("LabelSettings_75dfm")
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
-[node name="Pos" type="Label" parent="TimeCirc"]
+[node name="Pos" type="Label" parent="TimeCirc" unique_id=513634993]
 layout_mode = 0
 offset_left = -61.66658
 offset_top = 110.66666
@@ -98,22 +109,43 @@ label_settings = SubResource("LabelSettings_75dfm")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Strum_Group" type="CanvasGroup" parent="."]
+[node name="RateBG" type="Panel" parent="TimeCirc" unique_id=1723457070]
+visible = false
+show_behind_parent = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 152.0
+offset_right = 182.0
+offset_bottom = 276.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_oqvlv")
 
-[node name="Opponent" parent="Strum_Group" instance=ExtResource("2_fxgad")]
+[node name="Label" type="Label" parent="TimeCirc/RateBG" unique_id=544324462]
+layout_mode = 0
+offset_left = -0.5
+offset_top = 30.0
+offset_right = 172.0
+offset_bottom = 124.0
+text = "1.00x"
+label_settings = SubResource("LabelSettings_75dfm")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Strum_Group" type="CanvasGroup" parent="." unique_id=1616709631]
+
+[node name="Opponent" parent="Strum_Group" unique_id=1320943264 instance=ExtResource("2_fxgad")]
 offset_left = 50.0
 offset_top = 55.0
 offset_right = 50.0
 offset_bottom = 55.0
 
-[node name="Player" parent="Strum_Group" instance=ExtResource("2_fxgad")]
+[node name="Player" parent="Strum_Group" unique_id=1838487454 instance=ExtResource("2_fxgad")]
 offset_left = 795.0
 offset_top = 55.0
 offset_right = 795.0
 offset_bottom = 55.0
 is_cpu = false
 
-[node name="Tally" type="RichTextLabel" parent="."]
+[node name="Tally" type="RichTextLabel" parent="." unique_id=46949857]
 visible = false
 custom_minimum_size = Vector2(135, 92)
 offset_left = 15.0
@@ -132,7 +164,7 @@ text = "[color=magenta]Epics: 0
 [color=red]Shits: 0"
 scroll_active = false
 
-[node name="Score_Txt" type="Label" parent="."]
+[node name="Score_Txt" type="Label" parent="." unique_id=1686477500]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -150,3 +182,5 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text_direction = 3
 metadata/_edit_lock_ = true
+
+[node name="CountdownTimer" type="Timer" parent="." unique_id=1421954823]

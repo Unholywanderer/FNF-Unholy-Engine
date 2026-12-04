@@ -1,12 +1,15 @@
 extends Node2D
 
+@onready var backdrop:Sprite2D = $Backdrop
 var character:Character
 var shadow:Character
+var icon:Icon
+
 var char_json:Dictionary = {}
 var atlas_char:bool = false
 
 var anim_list:Array[Label] = []
-var symbol_list:Array[StringName] = []
+var symbol_list:PackedStringArray = []
 var offsets:Dictionary[String, Array] = {}
 var flipped:Dictionary[String, bool] = {}
 var cur_cam_offset:Array[int] = [0, 0]
@@ -34,29 +37,66 @@ var selected_id:int = 0:
 		else:
 			character.offset = Vector2(got[0], got[1])
 		character.flip_h = flipped.get(cur_anim, false)
-		# saku 35, 230
-		#_anim_chosen(selected_id) #ANIM('AllAnims').selected = -1
+
 var no_anims:bool:
 	get: return char_json.animations.is_empty()
 
 func play_anim(thing:Character, anim:String = '') -> void:
-	# this gets called a bit too often i think
 	if anim.is_empty(): anim = thing.get_anim()
-	if !thing.has_anim(anim): return
+	if !thing.has_anim(anim): return print('oops, no ', anim)
 	if thing.is_atlas:
 		thing.atlas.play_anim(anim, true)
 	else:
 		thing.play(anim)
 
-@onready var _ui = $UILayer
-@onready var cam = $Cam
-var last_cam_pos:Vector2 = Vector2.ZERO
+@onready var res_path := $UILayer/ResPath
+@onready var _ui := $UILayer
+@onready var cam := $Cam
+
+var focus_point:Vector2 = Vector2.ZERO
 func _ready() -> void:
-	var s = load("res://game/scenes/stages/stage.tscn").instantiate()
-	add_child(s)
-	move_child(s, 1)
-	Game.set_mouse_visibility()
+	var temp_stage:Node2D = load("res://game/scenes/stages/stage.tscn").instantiate()
+	add_child(temp_stage)
+
+	var el_shad:ShaderMaterial = ShaderMaterial.new()
+	el_shad.shader = load('res://game/resources/shaders/selection.gdshader')
+	el_shad.set_shader_parameter('show_ants', false)
+	el_shad.set_shader_parameter('flash', false)
+	el_shad.set_shader_parameter('dots_scale', 0.15)
+	el_shad.set_shader_parameter('brightness', 280)
+
+	var temp_bf:Sprite2D = Util.quick_sprite(Vector2(770, 450), 'static_bf')
+	temp_bf.material = el_shad
+	temp_bf.hide()
+	add_child(temp_bf)
+
+	var temp_dad:Sprite2D = Util.quick_sprite(Vector2(100, 100), 'static_dad')
+	temp_dad.material = el_shad
+	temp_dad.hide()
+	add_child(temp_dad)
+
+	$UILayer/BGOptions.get_popup().id_pressed.connect(
+		func(id:int):
+			var le_window:PopupMenu = $UILayer/BGOptions.get_popup()
+			var item_name:String = le_window.get_item_text(id).to_lower().strip_edges()
+			le_window.set_item_checked(id, !le_window.is_item_checked(id))
+
+			match item_name:
+				'show stage': temp_stage.visible = le_window.is_item_checked(id)
+				'bf silhouette': temp_bf.visible = le_window.is_item_checked(id)
+				'dad silhouette': temp_dad.visible = le_window.is_item_checked(id)
+				'position as opponent':
+					var check:bool = le_window.is_item_checked(id)
+					character.position = Vector2(100, 100) if check else Vector2(770, 100)
+					character.position += Util.array_to_vec(cur_pos_offset)
+					shadow.position = character.position
+					$Point.position = character.get_cam_pos()
+	)
+
+	Game.mouse_visible = true
 	Audio.play_music('artisticExpression')
+
+	icon = %Icon # lol
 
 	shadow = Character.new(Vector2.ZERO, 'bf-dead', true)
 	add_child(shadow)
@@ -65,16 +105,18 @@ func _ready() -> void:
 	character = Character.new(Vector2.ZERO, 'bf-dead', true) # load a random fuckass character
 	character.debug = true
 	add_child(character)
-	move_child(character, 2)
 	change_char('bf') # then load bf so the position isnt fucked
-
-	move_child(shadow, character.get_index())
 
 	MAIN('CharacterSelect').get_popup().connect("id_pressed", func(id:int): change_char(char_list[id]))
 	MAIN('IconSelect').get_popup().connect("id_pressed", func(id:int): change_icon(icon_list[id]))
 	MAIN('Shadow/AnimSelect').get_popup().connect("id_pressed", shadow_anim_change)
 
-	%Icon.default_scale = 0.7
+	icon.default_scale = 0.7
+
+	MAIN('FacesLeft').toggled.connect(func(togg:bool):
+		character.is_player = togg
+		$Point.position = character.get_cam_pos()
+	)
 
 	var thing_change = func(_val, thing_name:String): # we dont use the '_val' for this
 		var new_vals:Array[int]
@@ -106,21 +148,23 @@ func _ready() -> void:
 		_res_path_updated() # call it manually, so it updates
 	)
 	cam.position = character.get_cam_pos()
+	focus_point = cam.position
 
 	update_char_list()
 
 	for i in ResourceLoader.list_directory('res://assets/images/icons'):
 		if !i.ends_with('.png'): continue
-		i = i.replace('.png', '')
+		i = i.get_basename()
 		if !icon_list.has(i):
 			icon_list.append(i)
 			MAIN('IconSelect').get_popup().add_item(i)
 
-func _process(_delta:float) -> void:
+func _process(delta:float) -> void:
+	cam.position = focus_point.lerp(cam.position, exp(-delta * 15))
 	if MAIN('Cam/Lock').button_pressed:
 		cam.position = $Point.position
-	$Backdrop.scale = Vector2.ONE / cam.zoom
-	$Backdrop.position = cam.position
+	backdrop.scale = Vector2.ONE / cam.zoom
+	backdrop.position = cam.position
 
 	var sc:float = MAIN('ScaleBox').value
 	character.scale = Vector2(sc, sc)
@@ -130,41 +174,39 @@ func _process(_delta:float) -> void:
 	DATA('Offset').text = str(offsets.get(cur_anim, '[No Offsets]'))
 	DATA('Frame').text = 'Frame\n'+ str(character.cur_frame) +' / '+ str(character.get_frame_count(character.get_anim()) - 1)
 
-var press_time:float = 0.0
+#var press_time:float = 0.0
 func _unhandled_input(event:InputEvent) -> void:
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and !event.is_released():
 		get_viewport().gui_release_focus()
 	if get_viewport().gui_get_focus_owner(): return
 
-	if event is InputEventMouse: return
+	if event is InputEventMouse or event is not InputEventKey or event.is_released(): return
 
 	if event.is_action_pressed('back'):
 		Game.switch_scene('menus/Main_Menu')
 
-	if event.is_pressed(): press_time += get_process_delta_time()
-	if event.is_released(): press_time = 0
-	if event is not InputEventKey or (event.is_pressed() and press_time < 0.01): return
 	var ctrl:bool = Input.is_key_pressed(KEY_CTRL)
 	var shift:bool = Input.is_key_pressed(KEY_SHIFT)
 
+	var update_anim:bool = false
 	var replay:bool = false
 	match event.keycode:
 		## CAMERA ZOOM
 		KEY_U: cam.zoom -= Vector2(0.01, 0.01)
 		KEY_O: cam.zoom += Vector2(0.01, 0.01)
 		## CAMERA MOVE
-		KEY_J: cam.position.x -= 5 * (5 if shift else 1)
-		KEY_L: cam.position.x += 5 * (5 if shift else 1)
-		KEY_I: cam.position.y -= 5 * (5 if shift else 1)
-		KEY_K: cam.position.y += 5 * (5 if shift else 1)
+		KEY_J: focus_point.x -= 5 * (5 if shift else 1)
+		KEY_L: focus_point.x += 5 * (5 if shift else 1)
+		KEY_I: focus_point.y -= 5 * (5 if shift else 1)
+		KEY_K: focus_point.y += 5 * (5 if shift else 1)
 
 		KEY_W: selected_id = wrapi(selected_id - 1, 0, anim_list.size())
 		KEY_S: selected_id = wrapi(selected_id + 1, 0, anim_list.size())
 		KEY_Q, KEY_E:
+			var thingy = character
 			if atlas_char:
-				character.atlas.pause()
-			else:
-				character.pause()
+				thingy = character.atlas
+			thingy.pause()
 			character.cur_frame += 1 if event.keycode == KEY_E else -1
 
 		## CHARACTER OFFSETTING
@@ -176,6 +218,8 @@ func _unhandled_input(event:InputEvent) -> void:
 
 	if offsets.has(cur_anim):
 		anim_list[selected_id].text = cur_anim +' '+ str(offsets[cur_anim])
+		# future me, this is so the offsets dont get reset if you decide to offset and add a new animation after
+		char_json.animations[selected_id].offsets = offsets[cur_anim]
 		var new_offset:Vector2 = Vector2(offsets[cur_anim][0], offsets[cur_anim][1])
 		if atlas_char:
 			character.atlas.offset = new_offset
@@ -188,52 +232,56 @@ func _unhandled_input(event:InputEvent) -> void:
 func change_icon(new_icon:String = 'bf') -> void:
 	MAIN('IconSelect/CurIconLabel').text = new_icon
 
-	var ic:Icon = %Icon
-	var hi:ColorRect = %Icon/Highlight
-	var lo:ColorRect = %Icon/Lowlight
+	var group:Node2D = $UILayer/IconGroup
+	for i in group.get_children():
+		if i is Icon: continue
+		i.queue_free()
+
+	var frame_secs:Array[ColorRect] = [] # each seperate icon frame bg
+	var temp_count:int = 1
 
 	char_json.icon = new_icon
-	ic.change_icon(new_icon.strip_edges())
-	ic.default_scale = (5 if new_icon.ends_with('pixel') else 1) * 0.7
-	ic.position = Vector2(120, 655)
-	ic.hframes = 1
+	icon.change_icon(new_icon.strip_edges())
+	icon.centered = false # easier to manage like this, position wise
+	icon.default_scale *= 0.7
+	icon.position = Vector2(10, 600)
+	temp_count = icon.hframes
+	icon.hframes = 1
 
-	hi.size = Vector2(ic.width, ic.height) #/ (2.0 if ic.has_lose else 1)
-	hi.position = -(hi.size / 2.0)
-	lo.visible = ic.has_lose
-	if ic.has_lose:
-		hi.size.x = ic.width / 2.0
-		lo.size = hi.size
-		lo.position = hi.position + Vector2(hi.size.x, 0)
+	for i:int in temp_count: # for each frame
+		var frame_rect := Util.quick_rect(Vector2.ZERO)
+		var rect_color:Color = (Color.GREEN if i == 0 else Color.YELLOW) # normal and losing
+		if i > 1: rect_color = Color.CYAN # everything else
+
+		frame_rect.color = Color(rect_color, 0.4)
+		frame_rect.size = Vector2(icon.width / temp_count, icon.height)
+		frame_rect.position = icon.position + Vector2(frame_rect.size.x * i, 0)
+		group.add_child(frame_rect)
+		group.move_child(frame_rect, 0) # so icon is always on top
+		frame_secs.append(frame_rect)
 
 func change_char(new_char:String = 'bf') -> void:
-	char_json = JsonHandler.get_character(new_char)
-	if char_json == null or cur_char == new_char: return
+	var new_json = JsonHandler.parse_char(new_char) # hold it until we verify it exists
+	if new_json == null or cur_char == new_char: return
+	char_json = new_json
 	cur_char = new_char
 	MAIN('CharName').text = cur_char
-	if char_json.has('no_antialiasing'):
-		char_json = Legacy.fix_json(char_json)
-	if char_json.has('assetPath'):
-		char_json = VSlice.fix_json(char_json)
 
-	_ui.get_node('ResPath').text = char_json.path
-	$UILayer/ResPath/Warn.visible = (
-		!Util.file_exists('images/'+ char_json.path +'.res') and \
-		!Util.dir_exists('assets/images/'+ char_json.path)
-	)
 	reload_list(char_json.animations)
 	_anim_chosen(0)
 
+	change_icon(char_json.icon)
+
 	# update character
-	character.position = Vector2(770, 100) #get_viewport_rect().size / 2.0 - Vector2(300, 450)
+	character.position = (Vector2(770, 100) if char_json.facing_left else Vector2(100, 100)) #get_viewport_rect().size / 2.0 - Vector2(300, 450)
 	character.is_player = char_json.facing_left
 	MAIN('FacesLeft').button_pressed = char_json.facing_left
 	MAIN('ScaleBox').value = char_json.scale
 	character.load_char(new_char)
+	#character.position += Vector2()
 
 	$Point.position = character.get_cam_pos()
 
-	change_icon(char_json.icon)
 	play_anim(character, cur_anim) # play first loaded anim to fix offsets
 	if offsets.has(cur_anim):
 		character.offset = Vector2(offsets[cur_anim][0], offsets[cur_anim][1])
@@ -249,9 +297,11 @@ func change_char(new_char:String = 'bf') -> void:
 	MAIN('Cam/X').value = int(char_json.cam_offset[0])
 	MAIN('Cam/Y').value = int(char_json.cam_offset[1])
 
-	if !MAIN('Cam/Lock').button_pressed:
-		cam.position = character.position + Vector2(character.width / 2.0, character.height / 2.5)
+	#if !MAIN('Cam/Lock').button_pressed:
+		#cam.position = character.position + Vector2(character.width / 2.0, character.height / 2.5)
+	focus_point = character.get_cam_pos()
 
+	res_path.text = char_json.path
 	_res_path_updated() # call manually to update things
 	# then update the shadow
 	if atlas_char: return
@@ -268,36 +318,28 @@ func reload_list(anims:Array) -> void:
 	offsets.clear()
 	MAIN('Shadow/AnimSelect').get_popup().clear()
 
-	#var temp_arr:Array[int] = [] # fix for the dumb floats
-	for i in anims.size():
-		var anim:Dictionary = anims[i]
-		anim.offsets = [int(anim.offsets[0]), int(anim.offsets[1])] # curse you floats
-		#temp_arr.clear()
-		#temp_arr.assign(anim.offsets) # make sure they are ints to remove the extra '.0'
-		offsets[anim.name] = anim.offsets #temp_arr
-		flipped[anim.name] = anim.get('flip_x', false)
-
-		var lab := make_label()
-		lab.position.x += 15
-		lab.position.y = 70 + (17 * i)
-		lab.text = anim.name +' '+ str(anim.offsets)#temp_arr)
-
-		$UILayer/Animations.add_child(lab)
-		MAIN('Shadow/AnimSelect').get_popup().add_item(anim.name)
-		ANIM('AllAnims').add_item(anim.name)
-
-		anim_list.append(lab)
-
-	if anim_list.is_empty():
-		var lab = make_label()
-		lab.text = 'NO ANIMATIONS'
+	if anims.is_empty():
+		var lab:Label = Util.quick_label("NO ANIMATIONS", 20, 3)
 		lab.modulate = Color.RED
 		lab.position.x += 15
 		lab.position.y = 87
-		lab.add_theme_font_size_override('font_size', 20)
 		$UILayer/Animations.add_child(lab)
 		anim_list.append(lab)
 	else:
+		for i in anims.size():
+			var anim:Dictionary = anims[i]
+			offsets[anim.name] = PackedInt64Array(anim.offsets) # curse you floats
+			flipped[anim.name] = anim.get('flip_x', false)
+
+			var lab:Label = Util.quick_label("", 17, 3)
+			lab.text = anim.name +' '+ str(offsets[anim.name])
+
+			$UILayer/Animations.add_child(lab)
+			MAIN('Shadow/AnimSelect').get_popup().add_item(anim.name)
+			ANIM('AllAnims').add_item(anim.name)
+
+			anim_list.append(lab)
+
 		selected_id = 0
 		anim_list[0].modulate = Color.YELLOW
 		ANIM('AllAnims').selected = _last_id
@@ -305,20 +347,13 @@ func reload_list(anims:Array) -> void:
 func update_char_list() -> void:
 	char_list.clear()
 	MAIN('CharacterSelect').get_popup().clear()
-	var grab:PackedStringArray = FileAccess.get_file_as_string('res://assets/data/order.txt').split(',')
-	grab.append_array(ResourceLoader.list_directory('res://assets/data/characters'))
+
+	var grab:PackedStringArray = Constants.char_list + ResourceLoader.list_directory('res://assets/data/characters')
 	for i:String in grab:
 		i = i.replace('.json', '')
 		if char_list.has(i): continue
 		char_list.append(i)
 		MAIN('CharacterSelect').get_popup().add_item(i)
-
-func make_label() -> Label:
-	var lab = Label.new()
-	lab.add_theme_font_override('font', load('res://assets/fonts/vcr.ttf'))
-	lab.add_theme_font_size_override('font_size', 17)
-	lab.add_theme_constant_override('outline_size', 3)
-	return lab
 
 func MAIN(to_get:String): return _ui.get_node('Main/'+ to_get)
 func DATA(to_get:String): return _ui.get_node('CurData/'+ to_get)
@@ -334,10 +369,16 @@ func new_pressed() -> void:
 	reload_list([])
 	char_json = UnholyFormat.CHAR_JSON.duplicate(true)
 	character.load_char('bf')
+	cur_char = 'new_char'
 
 	shadow.copy(character)
 	shadow.antialiasing = !character.antialiasing # uhm??
 	shadow.frame = shadow.get_frame_count('idle') - 1
+
+func reset_pressed() -> void:
+	var prev = cur_char
+	cur_char = ''
+	change_char(prev)
 
 func save_pressed() -> void:
 	var to_check:String = MAIN('CharName').text.strip_edges() # check the char name box
@@ -346,17 +387,19 @@ func save_pressed() -> void:
 	var save_json:Dictionary = UnholyFormat.CHAR_JSON.duplicate(true)
 	for i in char_json.animations:
 		var new_anim:Dictionary = UnholyFormat.CHAR_ANIM.duplicate(true)
-		new_anim.offsets = (offsets[i.name] as Array[int])
+		new_anim.offsets = PackedInt64Array(offsets[i.name])
 		new_anim.name = i.name
-		new_anim.framerate = i.framerate
+		new_anim.framerate = int(i.framerate)
 		new_anim.prefix = i.prefix
-		new_anim.frames = (i.frames as Array[int])
+		new_anim.frames = PackedInt64Array(i.frames)
 		new_anim.loop = i.loop
 		if i.get('flip_x', false): new_anim.set('flip_x', true)
+		else: new_anim.erase('flip_x')
 		if i.get('flip_y', false): new_anim.set('flip_y', true)
+		else: new_anim.erase('flip_y')
 		save_json.animations.append(new_anim)
 
-	save_json.path = _ui.get_node('ResPath').text # and this
+	save_json.path = res_path.text # and this
 	save_json.icon = char_json.icon
 	save_json.antialiasing = MAIN('Anti').button_pressed
 	save_json.facing_left = MAIN('FacesLeft').button_pressed
@@ -374,14 +417,16 @@ func save_pressed() -> void:
 	Util.quick_tween($UILayer/Notice, 'modulate:a', 0, 0.75).set_delay(1.7)
 	if !char_list.has(to_check): update_char_list()
 
-func _res_path_updated() -> void:
+func _res_path_updated(new_path:String = '') -> void: # it doesnt update when set with code, future me
 	var show_warn:bool = true
-	var new_path:String = _ui.get_node('ResPath').text
+	if new_path.is_empty(): new_path = $UILayer/ResPath.text
 	atlas_char = ResourceLoader.exists('res://assets/images/'+ new_path +'/Animation.json')
 
 	ANIM('Prefix').visible = !atlas_char
 	ANIM('Symbol').visible = atlas_char
 	character.is_atlas = atlas_char
+	shadow.visible = !atlas_char #TODO make shadow work with atlases
+
 	if atlas_char:
 		show_warn = false
 		character.atlas.add_atlas('images/'+ new_path, true)
@@ -397,12 +442,11 @@ func _res_path_updated() -> void:
 		show_warn = false
 		symbol_list.clear()
 		clear_fields()
-		character.sprite_frames = load('res://assets/images/'+ new_path +'.res')
+		character.sprite_frames = load('res://assets/images/'+ new_path +'.res') # this
 		shadow.sprite_frames = character.sprite_frames
 		shadow_frame_change(shadow.get_frame_count(shadow.get_anim()) - 1)
 
-	$UILayer/ResPath/Warn.visible = show_warn
-
+	res_path.get_node('Warn').visible = show_warn
 
 func clear_fields() -> void:
 	ANIM('AllAnims').selected = -1
@@ -413,7 +457,7 @@ func clear_fields() -> void:
 func _anim_chosen(index:int) -> void:
 	ANIM('AllAnims').selected = index # just in case
 
-	if no_anims: return
+	if no_anims: return Alert.make_alert('NO ANIMATIONS!', Alert.WARN)
 	var doop:Dictionary = char_json.animations[index]
 
 	ANIM('Name').text = doop.name
@@ -421,7 +465,7 @@ func _anim_chosen(index:int) -> void:
 		ANIM('Symbol').selected = symbol_list.find(doop.prefix)
 	else:
 		ANIM('Prefix').text = doop.prefix
-	ANIM('Frames').text = Util.array_to_str(doop.frames).replace(' ', '').replace('.0', '')
+	ANIM('Frames').text = Util.array_to_str(doop.frames, ',').replace('.0', '')
 	ANIM('Framerate').value = doop.framerate
 	ANIM('Loop').button_pressed = doop.loop
 	ANIM('Flip/X').button_pressed = doop.get('flip_x', false)
@@ -440,11 +484,10 @@ func add_anim() -> void:
 		var temp = ANIM('Frames').text.strip_edges()
 		if temp.contains('-'):
 			temp = temp.split('-')
-			fixed_frames = (range(int(temp[0]), int(temp[1]) + 1) as Array[int])
-			ANIM('Frames').text = Util.array_to_str(fixed_frames).replace(' ', '')
+			fixed_frames = PackedInt64Array(range(int(temp[0]), int(temp[1]) + 1))
+			ANIM('Frames').text = Util.array_to_str(fixed_frames, ',')
 		else:
-			temp = temp.split(',')
-			for i:String in temp:
+			for i:String in temp.split(','):
 				fixed_frames.append(int(i))
 
 	var le_prefix:String = symbol_list[ANIM('Symbol').selected] if atlas_char else ANIM('Prefix').text
@@ -485,12 +528,13 @@ func remove_anim() -> void:
 	if no_anims or anim_name.is_empty(): return
 	for i in char_json.animations.size():
 		var _anim:String = char_json.animations[i].name
-		if _anim == anim_name: # Animation exists, remove the fucker
-			char_json.animations.remove_at(i)
-			if ANIM('AllAnims').selected == i:
-				ANIM('AllAnims').selected = -1
-			reload_list(char_json.animations)
-			return
+		if _anim != anim_name: continue # Not the animation we need, next!
+
+		char_json.animations.remove_at(i)  # Animation exists, remove the fucker
+		if ANIM('AllAnims').selected == i:
+			ANIM('AllAnims').selected = -1
+		reload_list(char_json.animations)
+		return
 
 func shadow_anim_change(id:int) -> void:
 	if no_anims: return

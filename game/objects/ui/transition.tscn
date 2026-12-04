@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://548wadsc4u4o"]
+[gd_scene format=3 uid="uid://548wadsc4u4o"]
 
 [ext_resource type="Script" uid="uid://dbckemnhmptgd" path="res://game/objects/ui/Transition.gd" id="1_d20kq"]
 
@@ -12,18 +12,18 @@ gradient = SubResource("Gradient_maa3h")
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_nb5ov"]
 blend_mode = 2
 
-[node name="Transition" type="CanvasLayer"]
+[node name="Transition" type="CanvasLayer" unique_id=1951420182]
 process_mode = 3
 layer = 120
 script = ExtResource("1_d20kq")
 
-[node name="Group" type="CanvasGroup" parent="."]
+[node name="Group" type="CanvasGroup" parent="." unique_id=24822711]
 
-[node name="Black" type="Sprite2D" parent="Group"]
+[node name="Black" type="Sprite2D" parent="Group" unique_id=1930960624]
 position = Vector2(129, -0.250031)
 texture = SubResource("GradientTexture1D_hcbri")
 
-[node name="Hole" type="Sprite2D" parent="Group"]
+[node name="Hole" type="Sprite2D" parent="Group" unique_id=981611501]
 texture_filter = 4
 material = SubResource("CanvasItemMaterial_nb5ov")
 position = Vector2(342, 222)

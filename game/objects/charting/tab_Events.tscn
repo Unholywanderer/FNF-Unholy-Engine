@@ -1,15 +1,24 @@
 [gd_scene format=3 uid="uid://crkjoido6ywl4"]
 
-[node name="Events" type="Control"]
+[node name="Events" type="Control" unique_id=1915139818]
+clip_contents = true
 custom_minimum_size = Vector2(380, 300)
 layout_mode = 3
 anchor_right = 0.297
 anchor_bottom = 0.61
-offset_right = -380.16
-offset_bottom = -439.2
+offset_right = -0.15997314
+offset_bottom = -1.2000122
 metadata/_tab_index = 1
 
-[node name="Label" type="Label" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=2085467969]
+visible = false
+layout_mode = 0
+offset_left = -94.0
+offset_right = 458.0
+offset_bottom = 612.0
+
+[node name="Label" type="Label" parent="." unique_id=1616286054]
+visible = false
 layout_mode = 0
 offset_right = 377.0
 offset_bottom = 96.0
@@ -17,3 +26,49 @@ theme_override_font_sizes/font_size = 70
 text = "Nothing!!"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="EventList" type="OptionButton" parent="." unique_id=671355203]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 35.0
+offset_right = 161.0
+offset_bottom = 79.0
+item_count = 1
+popup/item_0/text = "Nada"
+popup/item_0/id = 0
+
+[node name="Label" type="Label" parent="EventList" unique_id=601957017]
+layout_mode = 0
+offset_left = 150.0
+offset_top = -4.0
+offset_right = 337.0
+offset_bottom = 45.0
+text = "Current Event:
+None!"
+
+[node name="Psych" type="Control" parent="." unique_id=1416506863]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 110.0
+offset_right = 365.0
+offset_bottom = 370.0
+
+[node name="Info" type="Label" parent="Psych" unique_id=648658241]
+layout_mode = 0
+offset_right = 345.0
+offset_bottom = 50.0
+text = "Blah Blah, I'm the temporary event data text"
+
+[node name="Value1" type="LineEdit" parent="Psych" unique_id=2122318861]
+layout_mode = 0
+offset_top = 60.0
+offset_right = 170.0
+offset_bottom = 91.0
+placeholder_text = "Value 1"
+
+[node name="Value2" type="LineEdit" parent="Psych" unique_id=1439333188]
+layout_mode = 0
+offset_top = 105.0
+offset_right = 170.0
+offset_bottom = 136.0
+placeholder_text = "Value 2"

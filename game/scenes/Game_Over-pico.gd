@@ -66,7 +66,10 @@ func _ready():
 	Conductor.paused = true
 
 	Game.focus_change.connect(focus_change)
-	Discord.change_presence('Game Over | %s - %s' % [this.SONG.song.capitalize(), JsonHandler.cur_diff.to_upper()], 'I\'ll get it next time maybe')
+	DiscordRPC.change_presence(
+		'Game Over | %s - %s' % [this.SONG.song.capitalize(), JsonHandler.cur_diff.to_upper()],
+		'I\'ll get it next time'
+	)
 
 	follow_bg()
 	cam.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -81,6 +84,7 @@ func _ready():
 
 	pico = this.boyfriend
 	pico.reparent(self)
+	pico.z_index = bg.z_index + 1 # just to make sure
 	pico.material = null
 
 	if death_char.is_empty(): # if empty, get the death char from the json
@@ -107,8 +111,8 @@ func _ready():
 
 		TYPES.PUNCH:
 			sound_suff += '-gutpunch'
-			death_delay = -1
-			focus_offset = Vector2(100, 20)
+			death_delay = -1.1
+			focus_offset = Vector2(50, 330)
 		TYPES.NENE:
 			sound_suff += '-and-nene'
 			death_delay = -1.3
@@ -121,6 +125,7 @@ func _ready():
 			el_nene.position = this.gf.global_position + Vector2(150, 0)
 			add_child(el_nene)
 			move_child(el_nene, pico.get_index())
+			el_nene.z_index = pico.z_index
 			el_nene.play('toss')
 			el_nene.animation_finished.connect(el_nene.queue_free)
 
@@ -130,7 +135,7 @@ func _ready():
 				retry.position = pico.position + Vector2((pico.width / 3.2) + 10, -20)
 				retry.visible = false
 				add_child(retry)
-				retry.top_level = true
+				retry.z_index = pico.z_index + 1
 
 	_death_audio = Audio.return_sound('fnf_loss_sfx'+ sound_suff, true)
 
@@ -204,7 +209,9 @@ func add_over(obj:Variant) -> void:
 
 func follow_bg() -> void:
 	bg.scale = (Vector2.ONE / cam.zoom) + Vector2(0.05, 0.05)
-	bg.position = (get_viewport().get_camera_2d().get_screen_center_position() - (get_viewport_rect().size / 2.0) / cam.zoom)
+	bg.position = (
+		get_viewport().get_camera_2d().get_screen_center_position() - (get_viewport_rect().size / 2.0) / cam.zoom
+	)
 	bg.position -= Vector2(5, 5) # you could see the stage bg leak out
 	fade.position = bg.position
 	fade.scale = bg.scale

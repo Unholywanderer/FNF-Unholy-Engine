@@ -237,17 +237,18 @@
 		}
 	],
 	"path": "characters/pico/dead_explode",
+	"death_char": "bf-dead",
 	"icon": "pico",
 	"facing_left": true,
 	"antialiasing": true,
 	"cam_offset": [
-		-480,
-		-380
+		-1310,
+		-980
 	],
 	"pos_offset": [
-		500,
-		600
+		570,
+		620
 	],
 	"sing_dur": 4,
-	"scale": 1
+	"scale": 1.0
 }

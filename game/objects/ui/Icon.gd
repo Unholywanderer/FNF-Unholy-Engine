@@ -23,31 +23,32 @@ var antialiasing:bool = true:
 	set(anti): texture_filter = Util.get_alias(anti)
 
 var width:float:
-	get: return texture.get_width() if texture else 0
+	get: return (texture.get_width() / float(hframes)) * default_scale if texture else 0.0
 var height:float:
-	get: return texture.get_height() if texture else 0
+	get: return float(texture.get_height()) * default_scale if texture else 0.0
 
 func change_icon(new_image:String = 'face', player:bool = false, credit:bool = false) -> void:
-	if new_image.begins_with('icon-'): new_image = new_image.replace('icon-', '')
-
 	is_player = player
 	image = new_image
 
-	var icon_path:String = 'res://assets/images/icons/icon-%s.png'
-	if credit: icon_path = icon_path.replace('icons/', 'icons/credit/').replace('icon-', '')
-	if !ResourceLoader.exists(icon_path % image):
-		icon_path = 'res://assets/images/icons/icon-%s.png'
-		image = 'face'
+	var icon_path:String = 'res://assets/images/icons/%s.png'
+	if credit: icon_path = icon_path % ['credit/%s']
+
+	if !ResourceLoader.exists(icon_path % image): image = 'icon-'+ image # try 'icon-char instead
+	if !ResourceLoader.exists(icon_path % image): # give up
+		icon_path = 'res://assets/images/icons/%s.png'
+		image = 'icon-face'
+
 	texture = load(icon_path % image)
 
 	antialiasing = !image.ends_with('-pixel')
-	has_lose = texture.get_width() > MIN_WIDTH
-	default_scale = default_scale if !image.ends_with('-pixel') else 5.0 # shhhh
-	if default_scale > 1:
-		has_lose = texture.get_width() > MIN_WIDTH / default_scale
 
-	hframes = 2 if has_lose else 1
-	flip_h = is_player #and image != 'fear'
+	var total_frames:int = roundi(abs(float(texture.get_width()) / float(texture.get_height())))
+	has_lose = total_frames > 1
+	default_scale = 1.0 if !image.ends_with('-pixel') else 5.0 # shhhh
+
+	hframes = total_frames
+	flip_h = is_player
 
 func bump(to_scale:float = 1.2) -> void:
 	scale = Vector2(default_scale * to_scale, default_scale * to_scale)
@@ -59,14 +60,18 @@ func _process(delta):
 		scale.y = lerpf(default_scale, scale.y, exp(-delta * scale_ratio))
 	if follow_spr:
 		if follow_spr is HealthBar: # is healthbar or something
+			var flip:bool = follow_spr.flipped
 			var bar_width:float = follow_spr.width
 			var remapped:float = remap(follow_spr.value, 0, 100, 100, 0) * 0.01
+			if flip: remapped = follow_spr.value * 0.01
 			var cen:float = (((bar_width * remapped) - bar_width) + Game.screen[0] / 1.95) + center_offset
-			#await RenderingServer.frame_pre_draw
+
 			if is_player:
-				position.x = cen + (150 * (scale.x / default_scale) - 150) / 2 - 26
+				if flip: position.x = cen - (150 * (scale.x / default_scale)) / 2 - 26 * 2
+				else: position.x = cen + (150 * (scale.x / default_scale) - 150) / 2 - 26
 			else:
-				position.x = cen - (150 * (scale.x / default_scale)) / 2 - 26 * 2
+				if flip: position.x = cen + (150 * (scale.x / default_scale) - 150) / 2 - 26
+				else: position.x = cen - (150 * (scale.x / default_scale)) / 2 - 26 * 2
 
 			position.y = -75 + (75 * (scale.y / default_scale)) # goofy..
 			rotation = -follow_spr.rotation

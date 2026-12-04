@@ -1,9 +1,10 @@
 class_name Rating; extends Resource;
 
-var skin:SkinInfo
+var skin:SkinLoader
 var rating_pos:Vector2 = Vector2(610, 500)
 var combo_pos:Vector2 = Vector2(580, 560)
 var spacing:float = 43.0
+var base_z_index:int = 0
 
 var max_groups:int = 10
 var groups:Array[RatingGroup] = []
@@ -18,6 +19,7 @@ static var ratings_data:Array[RatingData] = [
 	RatingData.new(['miss',   0,  null]),
 ]
 
+## Returns the rating you would get from the specified [code]diff[/code].
 static func get_rating(diff:float = 0.0) -> String:
 	var lim:int = ratings_data.size() - 2 # miss should always be the last, so check the one before
 	for i:int in lim:
@@ -25,11 +27,13 @@ static func get_rating(diff:float = 0.0) -> String:
 			return ratings_data[i].name
 	return ratings_data[lim].name
 
+## Returns the numerical index of a rating.
 static func get_index(rating:String) -> int:
 	for i in ratings_data.size():
 		if ratings_data[i].name == rating.to_lower(): return i
 	return -1
 
+## Returns hit and score information from a rating as an array. [[code]score, hit_mod, penalty[/code]]
 static func get_score(rating:String) -> Array:
 	var rate:RatingData = ratings_data[get_index(rating)]
 	return [rate.score, rate.hit_mod, rate.penalty]
@@ -40,12 +44,13 @@ func _init() -> void:
 		i.hit_window = window if window else INF
 
 func make_rating(rate:String = 'sick') -> VelocitySprite:
-	var rating = VelocitySprite.new()
+	var rating := VelocitySprite.new()
 	rating.position = rating_pos
 	rating.texture = skin.rating_skin
 	rating.vframes = ratings_data.size()
 	rating.frame = get_index(rate)
 
+	rating.z_index = base_z_index
 	rating.moving = true
 	rating.velocity.y = randi_range(-140, -175)
 	rating.acceleration.y = 550
@@ -54,24 +59,26 @@ func make_rating(rate:String = 'sick') -> VelocitySprite:
 
 	return rating
 
-func make_combo(combo) -> Array[VelocitySprite]:
+func make_combo(combo:Variant) -> Array[VelocitySprite]:
 	var loops:int = 0
 	var all_nums:Array[VelocitySprite] = []
-	for i in str(combo).split():
-		var num = VelocitySprite.new()
+	var str_comb:String = str(combo)
+	for i in str_comb.length():
+		var num := VelocitySprite.new()
 		num.position = combo_pos
 		num.position.x += (spacing * loops)
-		num.texture = skin.num_skin
+		num.texture = skin.combo_skin
 		num.hframes = 10
-		num.frame = int(i)
+		num.frame = int(str_comb[i])
 		all_nums.append(num)
 
+		num.z_index = base_z_index
 		num.moving = true
 		num.acceleration.y = randi_range(200, 300)
 		num.velocity.y = randi_range(-140, -160)
 		num.velocity.x = randf_range(-5, 5)
 
-		num.scale = skin.num_scale
+		num.scale = skin.combo_scale
 		num.antialiasing = skin.antialiased
 		loops += 1
 
@@ -91,7 +98,7 @@ func make_timing(spr:VelocitySprite, rating:String = '', is_early:bool = true) -
 	time.position.x += offset / 2.2 * (-1.1 if early == 0 else 1.0)
 	time.copy_from(spr)
 
-	time.scale = skin.time_scale
+	time.scale = skin.timing_scale
 	time.antialiasing = skin.antialiased
 
 	return time
@@ -134,7 +141,7 @@ class RatingData extends Resource:
 	var penalty:float = 1.0
 	var show_timing:bool = false
 
-	## Should be [name, score, hit window, penalty, hit_mod, timing]
+	## Should be [name of rating, score gained, hit window, hit penalty, hit mod, show timing]
 	func _init(info:Array) -> void:
 		name = info[0]
 		score = info[1]

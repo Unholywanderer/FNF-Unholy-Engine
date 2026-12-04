@@ -1,11 +1,11 @@
-[gd_scene load_steps=3 format=3 uid="uid://u1iupwbqo2o"]
+[gd_scene format=3 uid="uid://u1iupwbqo2o"]
 
 [ext_resource type="Texture2D" uid="uid://umasyb0loq5v" path="res://assets/images/ui/circle.png" id="1_jx6sy"]
 
 [sub_resource type="GDScript" id="GDScript_txhn1"]
 resource_name = "Radial_Bar"
 script/source = "@tool
-class_name RadialBar extends Control
+extends Control
 
 @onready var bar:TextureProgressBar = $Circle
 
@@ -27,7 +27,7 @@ class_name RadialBar extends Control
 	get: return $Circle.tint_progress
 "
 
-[node name="RadialBar" type="Control"]
+[node name="RadialBar" type="Control" unique_id=108555877]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,19 +38,19 @@ grow_horizontal = 2
 grow_vertical = 2
 script = SubResource("GDScript_txhn1")
 
-[node name="Outline" type="Sprite2D" parent="."]
+[node name="Outline" type="Sprite2D" parent="." unique_id=240241630]
 modulate = Color(0, 0, 0, 1)
 position = Vector2(97.5, 97.5)
 scale = Vector2(1.1, 1.1)
 texture = ExtResource("1_jx6sy")
 
-[node name="Inline" type="Sprite2D" parent="."]
+[node name="Inline" type="Sprite2D" parent="." unique_id=626193803]
 modulate = Color(0, 0, 0, 1)
 position = Vector2(97.5, 97.5)
 scale = Vector2(0.85, 0.85)
 texture = ExtResource("1_jx6sy")
 
-[node name="Circle" type="TextureProgressBar" parent="."]
+[node name="Circle" type="TextureProgressBar" parent="." unique_id=1470705631]
 layout_mode = 0
 offset_right = 195.0
 offset_bottom = 195.0
