@@ -36,11 +36,10 @@ func _ready():
 	update_selection()
 
 	for i in 4:
-		var temp_strum = Strum.new()
-		temp_strum.load_skin('default')
+		var temp_strum := Strum.new()
+		add_child(temp_strum)
 		temp_strum.position = Vector2(470 + (200 * i), 550)
 		temp_strum.dir = i
-		add_child(temp_strum)
 		strums.append(temp_strum)
 
 func _unhandled_key_input(event:InputEvent):

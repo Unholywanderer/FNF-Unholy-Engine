@@ -17,8 +17,7 @@ var skin:SkinLoader = SkinLoader.new()
 
 @export var scroll:float = 90.0
 
-# not really for downscroll, just flips the scroll direction
-@export var downscroll:bool = false:
+@export var downscroll:bool = false: # not really for downscroll, just flips the scroll direction
 	set(d):
 		if d != downscroll:
 			downscroll = d
@@ -47,25 +46,27 @@ var rgb_allowed:bool = false:
 		rgb_allowed = allow and rgb_enabled
 		material = rgb_shader if rgb_allowed else null
 
-func _ready():
+func _ready() -> void:
 	if !is_event:
 		scale = Vector2(0.7, 0.7)
+	if !sprite_frames: change_skin()
 	play_anim('static')
 
-func _process(delta):
+func _process(delta:float) -> void:
 	anim_timer = maxf(anim_timer - delta, 0)
 	if reset_timer > 0:
 		reset_timer -= delta
 		if reset_timer <= 0:
 			play_anim('static')
 
-func change_skin(new_skin:StrumSkin):
+func change_skin(new_skin:StrumSkin = null) -> void:
+	if new_skin == null: new_skin = StrumSkin.new()
 	sprite_frames = new_skin.strum_frames
 	scale = new_skin.scale
 	antialiasing = new_skin.antialiased
 	play_anim('static')
 
-func play_anim(anim:String, forced:bool = false):
+func play_anim(anim:String, forced:bool = false) -> void:
 	rgb_allowed = !anim.contains('static')
 	if rgb_allowed and anim == 'press':
 		rgb_shader.set_shader_parameter('red', Color.DIM_GRAY)
