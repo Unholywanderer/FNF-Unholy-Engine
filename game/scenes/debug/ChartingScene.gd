@@ -19,10 +19,6 @@ var clicked_section:int = 0
 ## and when bpm changes are added/removed
 var section_times:Array[float] = [0]
 
-## Section times, but in steps. Used for the waveform.
-var step_times:Array[float] = [0]
-var crochets:Array[float] = []
-
 var strums:Array[Strum] = []
 
 ## The Grids on screen.
@@ -69,19 +65,6 @@ var section_based:bool = true:
 var char_list:Array = []
 var stage_list:Array = []
 
-var waveform:WaveformRenderer
-var stored_wave_data:Dictionary = {}
-func store_wave_data(sound:String) -> void:
-	var data:WaveformData = WaveformDataParser.interpretSound(get_sound_path(sound))
-	$ChartUI/WaveformToggle.add_item(sound)
-	stored_wave_data[sound] = data
-
-func get_sound_path(type:String) -> String: #returns a path 2 the target sound
-	var audio_variant = (JsonHandler.song_variant.substr(1) if JsonHandler.song_variant != '' else '')
-	#I LOVE %S !!! ! !
-	var path:String = 'songs/%s/audio/%s' % [JsonHandler.song_root, audio_variant]
-	return 'res://assets/%s/%s.ogg' % [path, type]
-
 # Node Vars
 @onready var cam:Camera2D = $Cam
 @onready var note_group:Node2D = $Notes
@@ -100,13 +83,21 @@ func get_sound_path(type:String) -> String: #returns a path 2 the target sound
 @onready var info_text:Label = $ChartUI/SongProgress/Info
 @onready var cur_time:Label = $ChartUI/SongProgress/Time
 
+
+enum waveform_side {LEFT = 0,MIDDLE = 2,RIGHT = 4}
+
+signal waveform_option_selected(option:String)
+var waveform:WaveformRenderer = WaveformRenderer.new(AudioStreamOggEXT.new())
+var waveform_toggle_options:PackedStringArray = ['None']
+var waveform_cache = {}
+
+
 #TODO add way to change difficulties and variants mayhaps
 #TODO figure out chart conversion shit
 #TODO add and finish popup window for confirmation prompts and shit
 #TODO stacked event support maybe
 #TODO chart and event json saving shit
 #TODO other file button shit
-#TODO bum ass waveform math hopefully
 
 func _ready():
 	DebugInfo.fps_text.position.y = 50
@@ -128,7 +119,9 @@ func _ready():
 	events = JsonHandler.song_events.duplicate(true)
 
 	#cur_format = Chart.get_parse(chart_type, JsonHandler.cur_diff)
-
+	
+	
+	
 	if chart_type == Chart.V_SLICE or chart_type == Chart.CODENAME:
 		section_based = false
 
@@ -147,45 +140,11 @@ func _ready():
 	Conductor.section_hit.connect(load_section)
 
 	Game.focus_change.connect(focus_changed)
+	
 
-	## WaveForm Shit
-	store_wave_data('Inst')
-	if Conductor.mult_vocals:
-		store_wave_data('Voices-Player')
-		store_wave_data('Voices-Opponent')
-	elif Conductor.vocals:
-		store_wave_data('Voices')
-
-	# * 3 the duration
-	waveform = WaveformRenderer.new(stored_wave_data.get('Inst'), Conductor.crochet / 1.95, Color.LIGHT_CYAN, Color.TRANSPARENT)
-	waveform.width = (GRID_SIZE * 16)# * 3
-	note_group.add_child(waveform)
-	waveform.hide()
-
-	waveform.current_orientation = waveform.orientation.VERTICAL
-
-	$ChartUI/WaveformToggle.item_selected.connect(func(id:int):
-		var audio_file:String = $ChartUI/WaveformToggle.get_item_text(id)
-		waveform.visible = (audio_file != 'None')
-		if !waveform.visible: return
-
-		#pull ts from the dictionary,got me hella studious
-		var current_data:WaveformData = stored_wave_data.get(audio_file)
-		if current_data == null:
-			push_error("waveform data error, its null somehow pls fix %s" % audio_file)
-			return
-
-		var diff:int = 2
-		match audio_file: # dont question my math ill kill you
-			'Voices-Opponent': diff = 0
-			'Voices-Player': diff = 4
-
-		waveform.position.x = 31 + (GRID_SIZE * diff)
-		# might need to the y by 1
-		waveform.data = current_data
-		waveform.dirty = true
-	)
-
+	
+	setup_waveform()
+	
 	var def_boys:PackedStringArray = ['bf', 'bf-pixel', 'gf']
 	var pos:Array[Array] = [[185, 575], [145, 555], [120, 530]]
 	if JsonHandler.song_variant == '-pico':
@@ -424,13 +383,29 @@ func _ready():
 		func(id:int):
 			var le_window:PopupMenu = $ChartUI/FileButtons/View.get_popup()
 			var item_name:String = update_and_get.call(le_window, id)
-
+			
 			match item_name:
-				'funky_boys': $ChartUI/Funkers.visible = le_window.is_item_checked(id)
-				'toggle_chart_grid': _toggle_grid(le_window.is_item_checked(id))
+				'funky_boys': 
+					$ChartUI/Funkers.visible = le_window.is_item_checked(id)
+				'toggle_chart_grid': 
+					_toggle_grid(le_window.is_item_checked(id))
 				'waveform':
-					print('i do nothing right now')
-					#var new = load('res://game/objects/charting/pop_up_window.tscn')#.instanciate()
+					var popup_menu = PopupMenu.new()
+					add_child(popup_menu)
+					popup_menu.popup()
+					popup_menu.position = get_viewport().get_mouse_position()
+					
+					for track in waveform_toggle_options:
+						popup_menu.add_item(track)
+					
+					popup_menu.id_pressed.connect(func(idx:int):
+						var item_id = popup_menu.get_item_text(idx)
+						waveform_option_selected.emit(item_id)
+					)
+					
+					popup_menu.popup_hide.connect(func():
+						popup_menu.queue_free()
+					)
 	)
 	_process(0)
 
@@ -461,6 +436,51 @@ var time_idle:float = 0.0
 var bg_colors:Array[Color] = [Color.MIDNIGHT_BLUE, Color.REBECCA_PURPLE]
 
 var z:float = 1 #DEBUG, remove later
+
+
+func setup_waveform() -> void:
+	var track_map = { #only way i could think of doing this 2 make it flexable
+	'Inst':['inst',waveform_side.MIDDLE],
+	'Voices':['vocals',waveform_side.MIDDLE],
+	'Voices-Opponent':['vocals_opp',waveform_side.LEFT],
+	'Voices-Player':['vocals',waveform_side.RIGHT],
+	}
+	var omit = ['Voices'] if Conductor.mult_vocals else ['Voices-Opponent','Voices-Player']
+	
+	for track_name in track_map.keys():
+		if track_name in omit: continue
+		waveform_toggle_options.append(track_name)
+	
+	waveform.name = 'waveform'
+	waveform.bg_color = Color.TRANSPARENT
+	waveform.wave_color = Color.LIGHT_CYAN
+	waveform.size.y = (GRID_SIZE * 16)
+	waveform.size.x = (GRID_SIZE * 4)
+	note_group.add_child(waveform)
+	update_waveform_position() 
+	waveform.hide()
+	
+	waveform_option_selected.connect(func(target_track):
+		var waveform_enabled = target_track != 'None'
+		waveform.visible = waveform_enabled
+		
+		if !waveform_enabled: return
+		
+		var target_stream = track_map.get(target_track,track_map.Inst)
+		var stream = Conductor[target_stream[0]]
+		var waveform_pos = target_stream[1]
+		var buffer = waveform_cache.get(target_track)
+		var buffer_valid = buffer != null
+		
+		waveform.position.x = (GRID_SIZE * waveform_pos)
+		
+		if !buffer_valid:  waveform.ext.load_from_existing(stream)
+		else: waveform.ext.assign_from_buffer(waveform_cache[target_track])
+		
+		waveform.render_data()
+		if !buffer_valid: waveform_cache[target_track] = waveform.ext.get_as_buffer()
+	)
+
 
 func _process(delta:float):
 	time_lerped += delta / 2.0
@@ -536,6 +556,9 @@ func _process(delta:float):
 				i.material = highlight_shader
 	update_text()
 
+
+
+
 func event_hit(event:EventNote) -> void:
 	var le_values = event.raw_data.values
 	match event.ev_name:
@@ -603,7 +626,7 @@ func load_section(section:int = 0, force_time:bool = false) -> void:
 
 	cur_section = clamp(section, 0, total_sections - 1)
 	var remake_notes:bool = abs(last_updated_sec - cur_section) != 0
-	last_updated_sec = cur_section
+	
 
 	if section_based:
 		var sec:Dictionary = SONG.sections[cur_section]
@@ -620,17 +643,22 @@ func load_section(section:int = 0, force_time:bool = false) -> void:
 		Conductor.paused = true
 		Conductor.seek(get_section_time(section))
 		update_text()
-
-	# (Conductor.crochet / 1.95) * section | this works but only for songs with no bpm changes
+	
 	if waveform.visible:
-		#waveform.position.y = (-(GRID_SIZE * 16) if cur_section > 0 else 0)
-		waveform.duration = (Conductor.crochet / 1.95) #* 3)
-		waveform.time = ((get_step_time(cur_section)) / 7.8) #- ((Conductor.crochet / 1.95) if cur_section > 0 else 0.0)
-		waveform.dirty = true
+		update_waveform_position()
+	
+	last_updated_sec = cur_section
 	regen_notes(!remake_notes)
 
-func get_step_time(sec:int) -> float:
-	return step_times[clamp(sec, 0, step_times.size())]
+func update_waveform_position(section:int = cur_section):
+	if !waveform.visible: return
+	var this_section = get_section_time(section) / 1000
+	var next_section = get_section_time(section + 1) / 1000
+	waveform.update_waveform(this_section ,abs(this_section - next_section))
+
+
+#func get_step_time(sec:int) -> float:
+	#return step_times[clamp(sec, 0, step_times.size())]
 
 func _input(event:InputEvent): # this is better | no you fucking idiot
 	var update_song_pos:Callable = func(diff:float):
@@ -1041,7 +1069,7 @@ func update_section_times(from:int = -1) -> void:
 	if section_based:
 		from = min(from, SONG.sections.size() - 1)
 	section_times.resize(from + 1)
-	step_times.resize(from + 1)
+	#step_times.resize(from + 1)
 
 	var pos:float = 0.0
 	var step_pos:float = 0.0
@@ -1067,8 +1095,6 @@ func update_section_times(from:int = -1) -> void:
 		step_pos += (le_crochet / 4.0) * (le_beat * 4)
 		if pos > Conductor.song_length: break
 		section_times.append(pos)
-		crochets.append(le_crochet)
-		step_times.append(step_pos)
 		i += 1
 	total_sections = section_times.size()
 	print('updated %s section times' % str((total_sections - 1) - from))
