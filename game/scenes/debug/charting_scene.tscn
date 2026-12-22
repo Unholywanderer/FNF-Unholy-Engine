@@ -152,18 +152,6 @@ offset_right = 315.0
 offset_bottom = 730.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_vv33y")
 
-[node name="WaveformToggle" type="OptionButton" parent="ChartUI" unique_id=485085985]
-offset_left = 1040.0
-offset_top = 140.0
-offset_right = 1246.0
-offset_bottom = 171.0
-focus_mode = 0
-alignment = 1
-selected = 0
-item_count = 1
-popup/item_0/text = "None"
-popup/item_0/id = 0
-
 [node name="FileButtons" type="Control" parent="ChartUI" unique_id=1752741198]
 layout_mode = 3
 anchors_preset = 0
@@ -222,11 +210,11 @@ popup/item_0/text = "Funky Boys"
 popup/item_0/checkable = 1
 popup/item_0/checked = true
 popup/item_0/id = 0
-popup/item_1/text = "Waveform..."
+popup/item_1/text = "Toggle Chart Grid"
+popup/item_1/checkable = 1
+popup/item_1/checked = true
 popup/item_1/id = 1
-popup/item_2/text = "Toggle Chart Grid"
-popup/item_2/checkable = 1
-popup/item_2/checked = true
+popup/item_2/text = "Waveform..."
 popup/item_2/id = 2
 
 [node name="Tabs" type="TabContainer" parent="ChartUI" unique_id=1266991699]
