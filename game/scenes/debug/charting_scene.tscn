@@ -101,16 +101,21 @@ bg_color = Color(0.103743516, 0.103743546, 0.10374347, 1)
 border_width_left = 5
 border_width_top = 5
 border_width_right = 5
-border_width_bottom = 5
+border_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
+corner_radius_top_right = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wgiwe"]
+bg_color = Color(0.103743516, 0.103743546, 0.10374347, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
 border_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [sub_resource type="LabelSettings" id="LabelSettings_irmsa"]
 font = ExtResource("5_85d4d")
-font_size = 25
+font_size = 20
 outline_size = 4
 outline_color = Color(0, 0, 0, 1)
 
@@ -170,7 +175,7 @@ flat = false
 item_count = 5
 popup/item_0/text = "New Chart"
 popup/item_0/id = 0
-popup/item_1/text = "Save Chart"
+popup/item_1/text = "Save Chart..."
 popup/item_1/id = 1
 popup/item_2/text = "Save Events"
 popup/item_2/id = 2
@@ -255,9 +260,9 @@ layout_mode = 2
 
 [node name="SongProgress" type="HSlider" parent="ChartUI" unique_id=227592531]
 offset_left = 820.0
-offset_top = 670.0
-offset_right = 1257.0
-offset_bottom = 712.0
+offset_top = 680.0
+offset_right = 1260.0
+offset_bottom = 722.0
 focus_mode = 0
 mouse_default_cursor_shape = 15
 theme_override_styles/slider = SubResource("StyleBoxFlat_wpk45")
@@ -269,30 +274,41 @@ value = 50.0
 [node name="Panel" type="Panel" parent="ChartUI/SongProgress" unique_id=1008902202]
 show_behind_parent = true
 layout_mode = 0
-offset_left = -15.0
-offset_top = -115.0
-offset_right = 450.0
+offset_left = -12.0
+offset_top = -30.0
+offset_right = 453.0
 offset_bottom = 40.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_irmsa")
+metadata/_edit_lock_ = true
 
 [node name="Info" type="Label" parent="ChartUI/SongProgress" unique_id=1860893881]
 layout_mode = 0
-offset_left = 5.0
-offset_top = -105.0
-offset_right = 387.0
-offset_bottom = -58.0
+offset_top = -83.0
+offset_right = 180.0
+offset_bottom = -33.0
+theme_override_constants/line_spacing = 10
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("5_85d4d")
-theme_override_font_sizes/font_size = 25
+theme_override_font_sizes/font_size = 20
 text = "Beat: %s
 Step: %s"
 
+[node name="Panel" type="Panel" parent="ChartUI/SongProgress/Info" unique_id=1288780586]
+show_behind_parent = true
+layout_mode = 0
+offset_left = -12.0
+offset_top = -7.0
+offset_right = 168.0
+offset_bottom = 53.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wgiwe")
+metadata/_edit_lock_ = true
+
 [node name="Time" type="Label" parent="ChartUI/SongProgress" unique_id=726722803]
 layout_mode = 0
-offset_left = 5.0
-offset_top = -65.0
-offset_right = 155.0
+offset_top = -15.0
+offset_right = 150.0
 offset_bottom = 10.0
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("5_85d4d")
@@ -303,9 +319,9 @@ vertical_alignment = 2
 
 [node name="Length" type="Label" parent="ChartUI/SongProgress" unique_id=1826731880]
 layout_mode = 0
-offset_left = 282.0
-offset_top = -65.0
-offset_right = 432.0
+offset_left = 285.0
+offset_top = -15.0
+offset_right = 435.0
 offset_bottom = 10.0
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("5_85d4d")
@@ -314,16 +330,6 @@ text = "0:00"
 label_settings = SubResource("LabelSettings_irmsa")
 horizontal_alignment = 2
 vertical_alignment = 2
-
-[node name="Window" type="Window" parent="ChartUI" unique_id=410442899]
-oversampling_override = 1.0
-position = Vector2i(560, 36)
-visible = false
-
-[node name="Label" type="Label" parent="ChartUI/Window" unique_id=282324267]
-offset_right = 40.0
-offset_bottom = 23.0
-text = "Go my waveforms"
 
 [node name="ConfirmFade" type="ColorRect" parent="ChartUI" unique_id=2039284865]
 visible = false

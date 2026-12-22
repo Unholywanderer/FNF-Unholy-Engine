@@ -83,14 +83,12 @@ var stage_list:Array = []
 @onready var info_text:Label = $ChartUI/SongProgress/Info
 @onready var cur_time:Label = $ChartUI/SongProgress/Time
 
-
-enum waveform_side {LEFT = 0,MIDDLE = 2,RIGHT = 4}
+enum waveform_side {LEFT = 0, MIDDLE = 2, RIGHT = 4}
 
 signal waveform_option_selected(option:String)
 var waveform:WaveformRenderer = WaveformRenderer.new(AudioStreamOggEXT.new())
 var waveform_toggle_options:PackedStringArray = ['None']
-var waveform_cache = {}
-
+var waveform_cache:Dictionary = {}
 
 #TODO add way to change difficulties and variants mayhaps
 #TODO figure out chart conversion shit
@@ -99,7 +97,7 @@ var waveform_cache = {}
 #TODO chart and event json saving shit
 #TODO other file button shit
 
-func _ready():
+func _ready() -> void:
 	DebugInfo.fps_text.position.y = 50
 	DebugInfo.extra_text.position.y = 70
 	file_dia.dir_selected.connect(save_song)
@@ -118,10 +116,6 @@ func _ready():
 	SONG = Chart.convert_chart(JsonHandler.SONG, chart_type)
 	events = JsonHandler.song_events.duplicate(true)
 
-	#cur_format = Chart.get_parse(chart_type, JsonHandler.cur_diff)
-	
-	
-	
 	if chart_type == Chart.V_SLICE or chart_type == Chart.CODENAME:
 		section_based = false
 
@@ -140,11 +134,11 @@ func _ready():
 	Conductor.section_hit.connect(load_section)
 
 	Game.focus_change.connect(focus_changed)
-	
 
-	
+
+
 	setup_waveform()
-	
+
 	var def_boys:PackedStringArray = ['bf', 'bf-pixel', 'gf']
 	var pos:Array[Array] = [[185, 575], [145, 555], [120, 530]]
 	if JsonHandler.song_variant == '-pico':
@@ -383,26 +377,28 @@ func _ready():
 		func(id:int):
 			var le_window:PopupMenu = $ChartUI/FileButtons/View.get_popup()
 			var item_name:String = update_and_get.call(le_window, id)
-			
+
 			match item_name:
-				'funky_boys': 
+				'funky_boys':
 					$ChartUI/Funkers.visible = le_window.is_item_checked(id)
-				'toggle_chart_grid': 
+				'toggle_chart_grid':
 					_toggle_grid(le_window.is_item_checked(id))
 				'waveform':
-					var popup_menu = PopupMenu.new()
+					$ChartUI/FileButtons/View.get_popup().popup()
+					var popup_menu := PopupMenu.new()
 					add_child(popup_menu)
+					popup_menu.theme = $ChartUI/FileButtons.theme
 					popup_menu.popup()
 					popup_menu.position = get_viewport().get_mouse_position()
-					
+
 					for track in waveform_toggle_options:
 						popup_menu.add_item(track)
-					
+
 					popup_menu.id_pressed.connect(func(idx:int):
 						var item_id = popup_menu.get_item_text(idx)
 						waveform_option_selected.emit(item_id)
 					)
-					
+
 					popup_menu.popup_hide.connect(func():
 						popup_menu.queue_free()
 					)
@@ -436,52 +432,6 @@ var time_idle:float = 0.0
 var bg_colors:Array[Color] = [Color.MIDNIGHT_BLUE, Color.REBECCA_PURPLE]
 
 var z:float = 1 #DEBUG, remove later
-
-
-func setup_waveform() -> void:
-	var track_map = { #only way i could think of doing this 2 make it flexable
-	'Inst':['inst',waveform_side.MIDDLE],
-	'Voices':['vocals',waveform_side.MIDDLE],
-	'Voices-Opponent':['vocals_opp',waveform_side.LEFT],
-	'Voices-Player':['vocals',waveform_side.RIGHT],
-	}
-	var omit = ['Voices'] if Conductor.mult_vocals else ['Voices-Opponent','Voices-Player']
-	
-	for track_name in track_map.keys():
-		if track_name in omit: continue
-		waveform_toggle_options.append(track_name)
-	
-	waveform.name = 'waveform'
-	waveform.bg_color = Color.TRANSPARENT
-	waveform.wave_color = Color.LIGHT_CYAN
-	waveform.size.y = (GRID_SIZE * 16)
-	waveform.size.x = (GRID_SIZE * 4)
-	note_group.add_child(waveform)
-	update_waveform_position() 
-	waveform.hide()
-	
-	waveform_option_selected.connect(func(target_track):
-		var waveform_enabled = target_track != 'None'
-		waveform.visible = waveform_enabled
-		
-		if !waveform_enabled: return
-		
-		var target_stream = track_map.get(target_track,track_map.Inst)
-		var stream = Conductor[target_stream[0]]
-		var waveform_pos = target_stream[1]
-		var buffer = waveform_cache.get(target_track)
-		var buffer_valid = buffer != null
-		
-		waveform.position.x = (GRID_SIZE * waveform_pos)
-		
-		if !buffer_valid:  waveform.ext.load_from_existing(stream)
-		else: waveform.ext.assign_from_buffer(waveform_cache[target_track])
-		
-		waveform.render_data()
-		if !buffer_valid: waveform_cache[target_track] = waveform.ext.get_as_buffer()
-	)
-
-
 func _process(delta:float):
 	time_lerped += delta / 2.0
 	if time_lerped >= 2.0:
@@ -496,7 +446,7 @@ func _process(delta:float):
 	chart_line.position.y = round(get_y_from_time(fmod(Conductor.song_pos - get_section_time(), Conductor.step_crochet * 16.0)))
 
 	#cam.position = chart_line.position + Vector2(line.size.x / 1.75, 50) # grid_1.position + Vector2(grid_1.width, grid_1.height / 2)
-	cam.position.x = grids[1].size.x / 2.0
+	cam.position.x = chart_line.position.x + (line.size.x / 1.75) #grids[1].size.x / 2.0
 	cam.position.y = chart_line.position.y + 50
 
 	_BG.position = cam.position
@@ -556,9 +506,6 @@ func _process(delta:float):
 				i.material = highlight_shader
 	update_text()
 
-
-
-
 func event_hit(event:EventNote) -> void:
 	var le_values = event.raw_data.values
 	match event.ev_name:
@@ -577,7 +524,7 @@ func play_strum(note:ChartNote) -> void:
 	da_strum.reset_timer = 0.15
 	if !is_event:
 		var funk:Character = funky_boys[0 + int(dir <= 3)]
-		if note.type == 'GF': funk = funky_boys[2]
+		if note.type.to_lower().contains('gf'): funk = funky_boys[2]
 		funk.sing(note.dir, '', !note.is_sustain)
 
 func on_char_change(c:String) -> void:
@@ -626,7 +573,6 @@ func load_section(section:int = 0, force_time:bool = false) -> void:
 
 	cur_section = clamp(section, 0, total_sections - 1)
 	var remake_notes:bool = abs(last_updated_sec - cur_section) != 0
-	
 
 	if section_based:
 		var sec:Dictionary = SONG.sections[cur_section]
@@ -643,22 +589,62 @@ func load_section(section:int = 0, force_time:bool = false) -> void:
 		Conductor.paused = true
 		Conductor.seek(get_section_time(section))
 		update_text()
-	
+
 	if waveform.visible:
 		update_waveform_position()
-	
+
 	last_updated_sec = cur_section
 	regen_notes(!remake_notes)
 
+
+func setup_waveform() -> void:
+	var track_map:Dictionary = { #only way i could think of doing this 2 make it flexable
+		'Inst': ['inst', waveform_side.MIDDLE],
+		'Voices': ['vocals', waveform_side.MIDDLE],
+		'Voices-Player': ['vocals', waveform_side.RIGHT],
+		'Voices-Opponent': ['vocals_opp', waveform_side.LEFT],
+	}
+	var omit:Array = ['Voices'] if Conductor.mult_vocals else ['Voices-Opponent','Voices-Player']
+
+	for track_name:String in track_map.keys():
+		if track_name in omit: continue
+		waveform_toggle_options.append(track_name)
+
+	waveform.name = 'waveform'
+	waveform.bg_color = Color.TRANSPARENT
+	waveform.wave_color = Color.LIGHT_CYAN
+	waveform.size.y = (GRID_SIZE * 16)
+	waveform.size.x = (GRID_SIZE * 4)
+	note_group.add_child(waveform)
+	update_waveform_position()
+	waveform.hide()
+
+	waveform_option_selected.connect(func(target_track:String):
+		var waveform_enabled:bool = target_track != 'None'
+		waveform.visible = waveform_enabled
+
+		if !waveform_enabled: return
+
+		var target_stream:Array = track_map.get(target_track, track_map.Inst)
+		var stream:AudioStream = Conductor[target_stream[0]]
+		var waveform_pos:waveform_side = target_stream[1]
+		var buffer = waveform_cache.get(target_track)
+		var buffer_valid:bool = buffer != null
+
+		waveform.position.x = (GRID_SIZE * waveform_pos)
+
+		if !buffer_valid: waveform.ext.load_from_existing(stream)
+		else: waveform.ext.assign_from_buffer(waveform_cache[target_track])
+
+		waveform.render_data()
+		if !buffer_valid: waveform_cache[target_track] = waveform.ext.get_as_buffer()
+	)
+
 func update_waveform_position(section:int = cur_section):
 	if !waveform.visible: return
-	var this_section = get_section_time(section) / 1000
-	var next_section = get_section_time(section + 1) / 1000
-	waveform.update_waveform(this_section ,abs(this_section - next_section))
-
-
-#func get_step_time(sec:int) -> float:
-	#return step_times[clamp(sec, 0, step_times.size())]
+	var this_section := get_section_time(section) / 1000.0
+	var next_section := get_section_time(section + 1) / 1000.0
+	waveform.update_waveform(this_section, abs(this_section - next_section))
 
 func _input(event:InputEvent): # this is better | no you fucking idiot
 	var update_song_pos:Callable = func(diff:float):
@@ -1053,7 +1039,7 @@ func get_time_from_y(y_pos:float) -> float:
 ## Returns the specified section time.
 func get_section_time(this_sec:int = -1) -> float:
 	if this_sec < 0: this_sec = cur_section
-	return section_times[min(this_sec, section_times.size() - 1)]
+	return section_times[min(this_sec, total_sections - 1)]
 
 ## Returns a new section dictionary.
 func new_section() -> Dictionary:
@@ -1072,16 +1058,15 @@ func update_section_times(from:int = -1) -> void:
 	#step_times.resize(from + 1)
 
 	var pos:float = 0.0
-	var step_pos:float = 0.0
 	var bpm:float = SONG.bpm
 
-	var i:int = max(from, 0)
+	total_sections = max(from, 0)
 	var base_size:int = SONG.sections.size() if section_based else INF
 	while true:
-		if section_based and i <= base_size:
+		if section_based and total_sections <= base_size:
 			SONG.sections.append(new_section())
 
-		var da_sec:Dictionary = SONG.sections[i] if section_based else {}
+		var da_sec:Dictionary = SONG.sections[total_sections] if section_based else {}
 		var le_beat:int = da_sec.get('sectionBeats', 4)
 		var le_crochet:float = (60.0 / bpm) * 1000.0
 
@@ -1092,11 +1077,10 @@ func update_section_times(from:int = -1) -> void:
 				le_crochet = (60.0 / bpm) * 1000.0
 
 		pos += le_crochet * le_beat
-		step_pos += (le_crochet / 4.0) * (le_beat * 4)
 		if pos > Conductor.song_length: break
 		section_times.append(pos)
-		i += 1
-	total_sections = section_times.size()
+		total_sections += 1
+	#total_sections = i #section_times.size()
 	print('updated %s section times' % str((total_sections - 1) - from))
 
 class ChartAction extends RefCounted:
@@ -1120,16 +1104,13 @@ class EventNote extends ChartNote:
 		label.position.y += 10
 
 		var render = RenderingServer
-		note = render.canvas_item_create() #= Sprite2D.new()
+		note = render.canvas_item_create()
 		render.canvas_item_set_parent(note, get_canvas_item())
 		render.canvas_item_add_texture_rect(
 			note, Rect2(0, 0, 155, 155), note_textures[-1]
 		)
 		render.canvas_item_set_transform(note, Transform2D(0, Vector2.ZERO))
-		#note = Sprite2D.new()
-		#note.centered = false
-		#note.texture = ResourceLoader.load('res://assets/images/ui/event.png')
-		#add_child(note)
+
 		if event:
 			raw_data = event
 			ev_name = event.event
