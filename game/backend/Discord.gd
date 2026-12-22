@@ -49,17 +49,31 @@ func init_discord() -> void:
 	print('Discord Initialized')
 
 var _retry_timer:Timer
+var _times_retried:float = 0
+var _did_it_once:bool = false
 func _on_presence_update(result:DiscordClientResult) -> void:
-	if result.successful() or !can_rpc:
+	if result.successful() or !can_rpc or _times_retried >= 10:
+		if _times_retried >= 10 and _times_retried != INF:
+			print('Alright fuck it')
+			_times_retried = INF # fuck yes bro
 		if _retry_timer: _retry_timer.queue_free()
 		return
 
-	_retry_timer = Timer.new()
-	Game.add(_retry_timer)
-	_retry_timer.start(0.5) # discord isnt open so lets just retry in a bit
-	_retry_timer.timeout.connect(func():
-		change_presence(last_presence[0], last_presence[1])
-	)
+	print('Oops, no discord!')
+	_did_it_once = true
+
+	if !_retry_timer:
+		_retry_timer = Timer.new()
+		add_child(_retry_timer)
+		_retry_timer.timeout.connect(func():
+			print('Trying again...')
+			_times_retried += 1
+			_did_it_once = false
+			change_presence(last_presence[0], last_presence[1])
+		)
+
+	_retry_timer.start(2) # discord isnt open so lets just retry in a bit
+
 
 func clear() -> void:
 	pass
